@@ -68,6 +68,13 @@ button{cursor:pointer}
 .s.hot{background:var(--marker-soft)}
 .s.mark{background:var(--marker)}
 
+.pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--quiet)}
+.pick select{appearance:none;-webkit-appearance:none;height:34px;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:500;
+  background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231c2330' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center}
+.mdwrap{max-width:780px;margin:0 auto;padding:24px 20px 100px}
+.mdbar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.mdwrap pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:28px 32px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.8}
+
 /* PDFの2枚並び */
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 .pair h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--quiet)}
@@ -186,10 +193,13 @@ button{cursor:pointer}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <div class="seg" role="group" aria-label="表示">
-      <button data-view="pair" aria-pressed="true">PDFを並べる</button>
-      <button data-view="flow" aria-pressed="false">読みやすい表示</button>
-    </div>
+    <label class="pick"><span>表示</span>
+      <select id="view">
+        <option value="pair">PDF</option>
+        <option value="flow">HTML</option>
+        <option value="md">Markdown</option>
+      </select>
+    </label>
     <div class="seg" id="langseg" role="group" aria-label="言語" hidden>
       <button data-lang="ja" aria-pressed="true">日本語</button>
       <button data-lang="both" aria-pressed="false">対訳</button>
@@ -207,6 +217,11 @@ button{cursor:pointer}
   <section id="pair" class="pair">
     <div data-side="en"><h3>原文</h3><div id="pages-en"></div></div>
     <div data-side="jp" class="on"><h3>日本語訳</h3><div id="pages-jp"></div></div>
+  </section>
+
+  <section id="md" class="mdwrap" hidden>
+    <div class="mdbar"><button class="btn small ghost" id="copymd">Markdownをコピー</button></div>
+    <pre id="mdtext" tabindex="0"></pre>
   </section>
 
   <section id="flow" class="flow" hidden>
@@ -363,11 +378,31 @@ document.addEventListener("click", e => { const q = e.target.closest(".eq[data-t
 // 表示の切り替え
 function press(group, btn){ group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn)); }
 document.addEventListener("click", e => {
-  const v = e.target.closest("[data-view]"), l = e.target.closest("[data-lang]"), sv = e.target.closest("[data-sideview]");
-  if (v) { press(v.parentElement, v); const flow = v.dataset.view === "flow"; $("#pair").hidden = flow; $("#flow").hidden = !flow; $("#langseg").hidden = !flow; $(".pagetabs").hidden = flow; if (flow) renderFlow(); }
-  if (l) { press(l.parentElement, l); lang = l.dataset.lang; renderFlow(); }
+  const l = e.target.closest("[data-lang]"), sv = e.target.closest("[data-sideview]");
+  if (l) { press(l.parentElement, l); lang = l.dataset.lang; renderFlow(); renderMd(); }
   if (sv) { press(sv.parentElement, sv); $$("#pair>div").forEach(d => d.classList.toggle("on", d.dataset.side === sv.dataset.sideview)); }
 });
+// 表示の形式を選ぶ（PDF、HTML、Markdown）
+function setView(v){
+  $("#view").value = v;
+  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow"; $("#md").hidden = v !== "md";
+  $("#langseg").hidden = v === "pair"; $(".pagetabs").hidden = v !== "pair";
+  if (v === "flow") renderFlow(); if (v === "md") renderMd();
+}
+$("#view").addEventListener("change", e => setView(e.target.value));
+function renderMd(){
+  const pick = p => p[lang === "en" ? 0 : 1].replace("{term}", "作業記憶");
+  const para = list => lang === "both"
+    ? list.map(p => p[1].replace("{term}","作業記憶")).join("") + "\n\n> " + list.map(p => p[0]).join(" ")
+    : list.map(pick).join(lang === "en" ? " " : "");
+  const E = lang === "en";
+  $("#mdtext").textContent = "# " + (E ? PAPER.title_en : PAPER.title_ja) + "\n\n" + PAPER.authors + "\n\n"
+    + S.map(sec => "## " + (E ? sec.h_en : sec.h_ja) + "\n\n" + para(sec.s)
+      + (sec.fig ? "\n\n![" + (E ? sec.fig[0] : sec.fig[1]) + "](figures/fig1.png)" : "")
+      + (sec.eq ? "\n\n$$\nP(\\mathrm{update}) = \\sigma(g \\cdot d - \\theta)\n$$" : "")
+      + (sec.s2 ? "\n\n" + para(sec.s2) : "")).join("\n\n") + "\n";
+}
+$("#copymd").addEventListener("click", () => { navigator.clipboard?.writeText($("#mdtext").textContent).catch(()=>{}); toast("Markdownをコピーしました"); });
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
 // ライブラリ
