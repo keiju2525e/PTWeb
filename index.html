@@ -79,9 +79,9 @@ button{cursor:pointer}
 .art .src[data-close]{cursor:pointer}
 
 /* PDFの2枚並び */
-.pair{--pz:1;--pw:640px;--split:50%;padding:24px 20px 80px;overflow-x:auto}
+.pair{--pz:1;--split:50%;padding:24px 20px 80px;overflow-x:auto}
 .pair .stage{width:calc(100% * var(--pz));margin:0 auto}
-.pair.one .stage{width:var(--pw);max-width:100%}
+.pair.one .stage{width:var(--pw,clamp(640px,78%,1080px));max-width:100%}
 .pcols{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:20px}
 .pair.one .pcols{grid-template-columns:1fr}
 .pcols>div.off{display:none}
@@ -138,9 +138,9 @@ button{cursor:pointer}
 .sizebtn button:first-child{font-size:12px} .sizebtn button:last-child{font-size:16px;line-height:1}
 
 /* 読みやすい表示 */
-.flow{--w:680px;--split:50%;--fs:1;padding:36px 20px 120px}
+.flow{--split:50%;--fs:1;padding:36px 20px 120px}
 .stage{position:relative;min-width:0}
-.flow .stage{width:var(--w);max-width:100%;margin:0 auto}
+.flow .stage{width:var(--w,clamp(640px,76%,980px));max-width:100%;margin:0 auto}
 .flow.bi .stage{width:100%}
 .grip{position:absolute;top:0;bottom:0;right:-14px;width:14px;cursor:col-resize;touch-action:none}
 .grip::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;border-radius:1px;background:transparent;transition:background .15s}
@@ -514,9 +514,9 @@ $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice
 
 // 最後に使った表示を覚えておき、次に開いたときはそのままにする
 // w・pw は1本で読むときの幅、split・psplit は対訳の左右の割合（%）、fs は文字、pz は対訳のPDFの拡大率
-// 目次の最初の幅：節の見出しが折り返さずに読める広さ。狭い画面では少し控える
-const TOC_W = innerWidth < 1200 ? 220 : 264;
-const DEFAULTS = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:TOC_W, miniw:264, side:true, sidew:230, w:680, split:50, fs:1, pz:1, pw:640, psplit:50, mini:false};
+// 目次の最初の幅：ライブラリ（264）より狭く、節の見出しが読める広さ。狭い画面では少し控える。w と pw は1本で読むときの幅で、null は「空きに合わせる」
+const TOC_W = innerWidth < 1200 ? 200 : 228;
+const DEFAULTS = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:TOC_W, miniw:264, side:true, sidew:230, w:null, split:50, fs:1, pz:1, pw:null, psplit:50, mini:false};
 const prefs = {...DEFAULTS};
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-5") || "{}")); } catch (e) {}
 // 自分で変えたものだけを覚える。変えていないものは、いつも最初の値に従う
@@ -658,8 +658,9 @@ $$(".pline").forEach(line => {
 // 対訳はいつも画面いっぱい。左右の割合は真ん中の境目をドラッグ、全体の大きさは「A」のボタン（または Ctrl＋ホイール、ピンチ）
 function applySize(){
   const f = $("#flow").style, q = $("#pair").style;
-  f.setProperty("--w", prefs.w + "px"); f.setProperty("--split", prefs.split + "%"); f.setProperty("--fs", prefs.fs);
-  q.setProperty("--pw", prefs.pw + "px"); q.setProperty("--split", prefs.psplit + "%"); q.setProperty("--pz", prefs.pz);
+  const px = (st, k, v) => v ? st.setProperty(k, v + "px") : st.removeProperty(k);
+  px(f, "--w", prefs.w); px(q, "--pw", prefs.pw); f.setProperty("--split", prefs.split + "%"); f.setProperty("--fs", prefs.fs);
+  q.setProperty("--split", prefs.psplit + "%"); q.setProperty("--pz", prefs.pz);
 }
 const clamp = (v, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v)));
 function drag(grip, e, move){
@@ -676,7 +677,7 @@ function bindGrips(stage, wKey, wDef, splitKey){
   [...stage.querySelectorAll(".grip.edge")].forEach(g => {   // 1本のとき：紙のどちらの端でも、中央に置いたまま幅が変わる
     g.addEventListener("pointerdown", e => { const start = stage.getBoundingClientRect().width, x0 = e.clientX, dir = +g.dataset.dir;
       drag(g, e, ev => { prefs[wKey] = clamp(start + (ev.clientX - x0) * 2 * dir, 420, 1400); }); });
-    g.addEventListener("dblclick", () => { prefs[wKey] = wDef; applySize(); savePrefs(); });
+    g.addEventListener("dblclick", () => { prefs[wKey] = null; applySize(); savePrefs(); });
   });
 }
 bindGrips($("#stage"), "w", 680, "split");
@@ -687,7 +688,7 @@ function zoom(d){
   const r = v => Math.round(v * 10) / 10;
   if (view === "flow") prefs.fs = r(Math.min(1.6, Math.max(0.7, prefs.fs + d * 0.1)));
   else if (both()) prefs.pz = r(Math.min(2, Math.max(0.5, prefs.pz + d * 0.1)));
-  else prefs.pw = clamp(prefs.pw + d * 80, 420, 1400);
+  else prefs.pw = clamp($("#pstage").getBoundingClientRect().width + d * 80, 420, 1400);
   applySize(); savePrefs();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-size]"); if (b) zoom(+b.dataset.size); });
