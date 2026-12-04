@@ -114,6 +114,11 @@ button{cursor:pointer}
 .art h2{font-family:var(--ui);font-size:16px;font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
 .art p{font-family:var(--ja);font-size:16.5px;line-height:2;margin:0 0 18px}
 .art p.enp{font-family:var(--en);font-size:16px;line-height:1.75;color:#3a4252}
+.flow.bi{grid-template-columns:160px minmax(0,1fr);max-width:1360px;gap:32px}
+.art .row{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
+.art .row h1.enp{font-family:var(--en);font-size:23px;line-height:1.35}
+.art .row h2{margin-top:36px}
+.art .row figcaption.enp{font-family:var(--en)}
 .art .src.j{font-family:var(--ja);font-size:15px;line-height:1.8}
 .art .src{display:block;font-family:var(--en);font-size:14.5px;line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
 .art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:18px;margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
@@ -157,6 +162,8 @@ button{cursor:pointer}
   .flow{grid-template-columns:1fr;padding:0 0 100px} .toc{display:none}
   .art{padding:28px 20px;border-radius:0;box-shadow:none}
   .art p{font-size:16px}
+  .art .row{grid-template-columns:1fr}
+  .flow.bi{grid-template-columns:1fr;gap:0}
   .lib{grid-template-columns:1fr} .side{border-right:0;border-bottom:1px solid var(--line);padding:12px}
   .rows .p{display:none}
 }
@@ -363,16 +370,21 @@ $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice
 let lang = "ja", bi = false;
 const T = t => t.replace("{term}", "作業記憶");
 function renderFlow(){
-  const O = lang === "orig";
-  const para = list => O ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`
-    : `<p>${list.map(p=>span(p,"ja",true)).join("")}</p>` + (bi ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>` : "");
-  $("#art").innerHTML = `<h1>${O?PAPER.title_en:PAPER.title_ja}</h1><p class="au">${PAPER.authors}</p>`
-    + S.map((sec,i) => `<h2 id="sec${i}">${O?sec.h_en:sec.h_ja}</h2>${para(sec.s)}`
-      + (sec.fig ? `<figure><div></div><figcaption>${O?sec.fig[0]:sec.fig[1]}</figcaption></figure>` : "")
+  const O = lang === "orig", B = bi && !O;
+  const en = list => `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`, ja = list => `<p>${list.map(p=>span(p,"ja",true)).join("")}</p>`;
+  const row = (a, b) => `<div class="row">${a}${b}</div>`;                         // 対訳：左に原文、右に訳を段落ごとに並べる
+  const para = list => O ? en(list) : B ? row(en(list), ja(list)) : ja(list);
+  const head = (i, sec) => B ? row(`<h2>${sec.h_en}</h2>`, `<h2 id="sec${i}">${sec.h_ja}</h2>`) : `<h2 id="sec${i}">${O?sec.h_en:sec.h_ja}</h2>`;
+  const cap = f => B ? row(`<figcaption class="enp">${f[0]}</figcaption>`, `<figcaption>${f[1]}</figcaption>`) : `<figcaption>${O?f[0]:f[1]}</figcaption>`;
+  $("#flow").classList.toggle("bi", B);
+  $("#art").innerHTML = (B ? row(`<h1 class="enp">${PAPER.title_en}</h1>`, `<h1>${PAPER.title_ja}</h1>`) : `<h1>${O?PAPER.title_en:PAPER.title_ja}</h1>`)
+    + `<p class="au">${PAPER.authors}</p>`
+    + S.map((sec,i) => head(i, sec) + para(sec.s)
+      + (sec.fig ? `<figure><div></div>${cap(sec.fig)}</figure>` : "")
       + (sec.eq ? `<button class="eq" data-tex="P(\\mathrm{update}) = \\sigma(g \\cdot d - \\theta)" title="押すとTeXをコピー">${sec.eq}</button>` : "")
       + (sec.s2 ? para(sec.s2) : "")).join("");
-    $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
-  $("#bi").disabled = O; $("#bi").checked = bi && !O;
+  $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
+  $("#bi").disabled = O; $("#bi").checked = B;
 }
 const byId = id => { for (const sec of S) for (const p of [...sec.s, ...(sec.s2||[])]) if (p.id == id) return p; };
 
