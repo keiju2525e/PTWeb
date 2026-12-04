@@ -67,7 +67,6 @@ button{cursor:pointer}
 .s{cursor:text}
 .s.hot{text-decoration:underline;text-decoration-color:#9aa6ba;text-decoration-thickness:1.5px;text-underline-offset:.32em}
 .sel .s.hot{text-decoration:none}
-.c.on{background:var(--marker)}
 #art ::selection,.sheet ::selection{background:var(--marker)}
 
 .pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--quiet)}
@@ -78,6 +77,8 @@ button{cursor:pointer}
 .check input{width:16px;height:16px;accent-color:var(--ink);margin:0}
 .check:has(input:disabled){color:#aab1bd;cursor:default}
 .pop{position:absolute;z-index:40;max-width:320px;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.6;padding:8px 12px;border-radius:8px;box-shadow:0 6px 20px -6px rgba(28,35,48,.45)}
+.pop.ask{padding:4px}
+.pop.ask button{margin:0;border:0;padding:5px 14px;font-size:13px;font-weight:500}
 .pop small{display:block;opacity:.65;font-size:11.5px;margin-bottom:2px}
 .pop button{display:block;margin-top:8px;padding:3px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:12px}
 .pop button:hover{background:rgba(255,255,255,.14)}
@@ -383,18 +384,23 @@ document.addEventListener("mouseup", () => $("#art").classList.remove("sel"));
 // 文を押すと文全体の訳が開閉する。ドラッグやダブルクリックで選ぶと、選んだ部分だけの訳が出る
 const other = () => lang === "orig" ? "ja" : "en";
 const textOf = (sid, keys, l) => CH[sid][l].filter(c => keys.includes(c[0])).map(c => T(c[1])).join(l === "en" ? " " : "");
-let openChunk = null;
-function hidePop(){ $("#pop").hidden = true; $$(".c.on").forEach(x => x.classList.remove("on")); openChunk = null; }
-function showPop(anchor, sid, keys, key){
-  hidePop();
-  const here = other() === "en" ? "ja" : "en", pop = $("#pop");
-  pop.innerHTML = `<small>${textOf(sid, keys, here)}</small><div>${textOf(sid, keys, other())}</div><button data-whole="${sid}">文全体</button>`;
-  pop.hidden = false;
-  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
+// 選んだ直後は「訳す」のボタンだけを出す。押して初めて訳が出る
+let pending = null;
+function hidePop(){ $("#pop").hidden = true; $("#pop").classList.remove("ask"); pending = null; }
+function place(r){
+  const pop = $("#pop"); pop.hidden = false;
   pop.style.left = Math.max(12, Math.min(scrollX + r.left, scrollX + innerWidth - pop.offsetWidth - 12)) + "px";
   pop.style.top = (scrollY + r.bottom + 8) + "px";
-  $$(`#art .s[data-s="${sid}"] .c`).filter(c => keys.includes(+c.dataset.k)).forEach(c => c.classList.add("on"));
-  openChunk = key;
+}
+function askPop(rect, sid, keys){
+  pending = {rect, sid, keys};
+  $("#pop").classList.add("ask"); $("#pop").innerHTML = `<button data-tr>訳す</button>`; place(rect);
+}
+function showPop(){
+  const {rect, sid, keys} = pending, here = other() === "en" ? "ja" : "en";
+  $("#pop").classList.remove("ask");
+  $("#pop").innerHTML = `<small>${textOf(sid, keys, here)}</small><div>${textOf(sid, keys, other())}</div><button data-whole="${sid}">文全体</button>`;
+  place(rect);
 }
 function toggleSentence(sid){
   const all = $$(`#art .s[data-s="${sid}"]`), s = all[0], next = s.nextElementSibling;
@@ -404,7 +410,8 @@ function toggleSentence(sid){
   s.insertAdjacentHTML("afterend", `<span class="src${O?" j":""}" data-close title="押すと閉じる">${O ? T(p[1]) : p[0]}</span>`);
 }
 document.addEventListener("click", e => {
-  const whole = e.target.closest("[data-whole]"); if (whole) return toggleSentence(whole.dataset.whole);
+  if (e.target.closest("[data-tr]")) return showPop();
+  const whole = e.target.closest("[data-whole]"); if (whole) { getSelection().removeAllRanges(); return toggleSentence(whole.dataset.whole); }
   const close = e.target.closest("[data-close]"); if (close) return close.remove();
   const x = e.target.closest("#art .s"); if (!x || bi || e.target.closest(".term")) return;
   clearTimeout(tapTimer);
@@ -419,9 +426,9 @@ document.addEventListener("mouseup", e => {
   const range = sel.getRangeAt(0), touches = c => { const r = document.createRange(); r.selectNodeContents(c); return range.compareBoundaryPoints(Range.END_TO_START, r) < 0 && range.compareBoundaryPoints(Range.START_TO_END, r) > 0; },
     hit = $$("#art .c").filter(touches); if (!hit.length) return;
   const sid = hit[0].closest(".s").dataset.s, keys = [...new Set(hit.filter(c => c.closest(".s").dataset.s === sid).map(c => +c.dataset.k))];
-  showPop(range.getBoundingClientRect(), sid, keys, null);
+  askPop(range.getBoundingClientRect(), sid, keys);
 });
-document.addEventListener("mousedown", e => { if (!e.target.closest("#pop")) hidePop(); });
+document.addEventListener("mousedown", e => { if (e.target.closest("#pop")) e.preventDefault(); else hidePop(); });   // ボタンを押しても選択が消えないようにする
 document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
 document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
 
