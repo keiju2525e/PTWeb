@@ -85,9 +85,19 @@ button{cursor:pointer}
 .art .src[data-close]{cursor:pointer}
 
 /* PDFの2枚並び */
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+.pair{--pz:1280px;--pw:640px;--psplit:50%;padding:24px 20px 80px}
+.pair .stage{width:var(--pz);max-width:100%;margin:0 auto}
+.pair.one .stage{width:var(--pw)}
+.pcols{display:grid;grid-template-columns:calc(var(--psplit) - 10px) minmax(0,1fr);gap:20px}
+.pair.one .pcols{grid-template-columns:1fr}
+.pcols>div.off{display:none}
+.pair .grip{left:calc(var(--psplit) - 10px);right:auto;width:20px}
+.pair .grip::after{left:9px}
+.pair.one .grip{left:auto;right:-14px;width:14px}
+.pair.one .grip::after{left:6px}
 .pair h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--quiet)}
-.sheet{background:var(--paper);box-shadow:0 1px 2px rgba(28,35,48,.08),0 8px 24px -12px rgba(28,35,48,.18);aspect-ratio:210/297;padding:6.5% 7%;margin-bottom:20px;overflow:hidden;font-size:clamp(7px,.82vw,11.5px);line-height:1.5;container-type:inline-size}
+.sheet{background:var(--paper);box-shadow:0 1px 2px rgba(28,35,48,.08),0 8px 24px -12px rgba(28,35,48,.18);aspect-ratio:210/297;padding:6.5% 7%;margin-bottom:20px;overflow:hidden;container-type:inline-size}
+.sheet .pg{font-size:1.86cqw;line-height:1.5}
 .sheet .head{font-weight:600;font-size:1.55em;line-height:1.3;margin:0 0 .5em}
 .sheet .au{color:var(--quiet);margin:0 0 1.4em}
 .sheet .cols{column-count:2;column-gap:5%;text-align:justify}
@@ -98,11 +108,29 @@ button{cursor:pointer}
 .sheet .fig div{height:9em;background:repeating-linear-gradient(135deg,var(--desk) 0 6px,#e3e7ec 6px 12px);border-radius:2px}
 .sheet .fig figcaption,.sheet .eq{font-size:.92em}
 .sheet .eq{text-align:center;margin:.8em 0;font-family:var(--en);font-style:italic}
-.sheet.en{font-family:var(--en)} .sheet.jp{font-family:var(--ja);line-height:1.62}
-.pagetabs{display:none}
+.sheet.en{font-family:var(--en)} .sheet.jp{font-family:var(--ja)} .sheet.jp .pg{line-height:1.62}
+
+/* 読む画面の左：しまっておけるライブラリ */
+.readwrap{display:flex;align-items:flex-start}
+.readmain{flex:1;min-width:0}
+.mini{position:sticky;top:104px;flex:none;width:44px;height:calc(100vh - 104px);border-right:1px solid var(--line);background:var(--paper);overflow:hidden;font-size:13px}
+.mini.open{width:264px;overflow-y:auto}
+.mini .mhead{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 12px;background:none;border:0;color:var(--quiet);font-weight:500;white-space:nowrap}
+.mini .mhead:hover{color:var(--ink)}
+.mini .mhead svg{flex:none}
+.mini:not(.open) .mhead span,.mini:not(.open) ul,.mini:not(.open) input{display:none}
+.mini input{display:block;width:calc(100% - 24px);margin:0 12px 8px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--desk)}
+.mini ul{list-style:none;margin:0;padding:0 6px 20px}
+.mini li button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px;border-radius:6px;line-height:1.5}
+.mini li button:hover{background:var(--desk)}
+.mini li button.cur{background:var(--blue-soft)}
+.mini li b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini li small{color:var(--quiet);font-size:12px}
+.sizebtn button{min-width:34px;font-family:var(--en)}
+.sizebtn button:first-child{font-size:12px} .sizebtn button:last-child{font-size:16px;line-height:1}
 
 /* 読みやすい表示 */
-.flow{--tocw:200px;--w:680px;--split:50%;display:grid;grid-template-columns:var(--tocw) minmax(0,var(--w));gap:48px;width:fit-content;max-width:100%;margin:0 auto;padding:36px 20px 120px}
+.flow{--tocw:200px;--w:680px;--split:50%;--fs:1;display:grid;grid-template-columns:var(--tocw) minmax(0,var(--w));gap:48px;width:fit-content;max-width:100%;margin:0 auto;padding:36px 20px 120px}
 .flow.notoc{--tocw:30px}
 .stage{position:relative;min-width:0}
 .grip{position:absolute;top:0;bottom:0;right:-14px;width:14px;cursor:col-resize;touch-action:none}
@@ -121,12 +149,12 @@ body.resizing{cursor:col-resize;user-select:none}
 .toc a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--quiet);text-decoration:none}
 .toc a:hover{color:var(--ink);border-color:var(--ink)}
 .art{background:var(--paper);padding:48px 56px;border-radius:4px;box-shadow:0 1px 2px rgba(28,35,48,.08)}
-.art h1{font-family:var(--ja);font-size:25px;line-height:1.5;margin:0 0 6px}
+.art h1{font-family:var(--ja);font-size:calc(25px*var(--fs));line-height:1.5;margin:0 0 6px}
 .art .orig{font-family:var(--en);color:var(--quiet);font-size:14px;margin:0 0 4px}
 .art .au{color:var(--quiet);font-size:13px;margin:0 0 32px}
-.art h2{font-family:var(--ui);font-size:16px;font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
-.art p{font-family:var(--ja);font-size:16.5px;line-height:2;margin:0 0 18px}
-.art p.enp{font-family:var(--en);font-size:16px;line-height:1.75;color:#3a4252}
+.art h2{font-family:var(--ui);font-size:calc(16px*var(--fs));font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
+.art p{font-family:var(--ja);font-size:calc(16.5px*var(--fs));line-height:2;margin:0 0 18px}
+.art p.enp{font-family:var(--en);font-size:calc(16px*var(--fs));line-height:1.75;color:#3a4252}
 .flow.bi{--tocw:160px;grid-template-columns:var(--tocw) minmax(0,1fr);width:auto;max-width:1400px;gap:32px}
 .flow.bi.notoc{--tocw:30px}
 .art.duo{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:0 20px;padding:0;background:none;box-shadow:none}
@@ -135,9 +163,9 @@ body.resizing{cursor:col-resize;user-select:none}
 .art.duo .cell:nth-last-child(-n+2){padding-bottom:44px;border-radius:0 0 4px 4px}
 .art.duo .cell:nth-child(n+3) h2{margin-top:26px}
 .art h1.enp{font-family:var(--en);line-height:1.35}
-.art .src.j{font-family:var(--ja);font-size:15px;line-height:1.8}
-.art .src{display:block;font-family:var(--en);font-size:14.5px;line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
-.art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:18px;margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
+.art .src.j{font-family:var(--ja);font-size:calc(15px*var(--fs));line-height:1.8}
+.art .src{display:block;font-family:var(--en);font-size:calc(14.5px*var(--fs));line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
+.art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:calc(18px*var(--fs));margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
 .art .eq:hover{border-color:var(--line);background:var(--desk)}
 .art figure{margin:24px 0}
 .art figure div{height:220px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--desk) 0 10px,#e3e7ec 10px 20px)}
@@ -171,10 +199,10 @@ body.resizing{cursor:col-resize;user-select:none}
 .empty{padding:40px;text-align:center;color:var(--quiet)}
 
 @media (max-width:820px){
-  .pair{grid-template-columns:1fr;padding-top:12px}
-  .pair>div[data-side]{display:none} .pair>div.on{display:block}
-  .pagetabs{display:flex;justify-content:center;padding:10px 20px 0}
-  .sheet{font-size:clamp(7px,2.1vw,12px)}
+  .pair{padding:12px 8px 60px}
+  .pair .stage,.pair.one .stage{width:auto}
+  .pcols{gap:6px;grid-template-columns:1fr 1fr}
+  .mini{display:none}
   .flow{grid-template-columns:1fr;padding:0 0 100px} .toc{display:none}
   .art{padding:28px 20px;border-radius:0;box-shadow:none}
   .art p{font-size:16px}
@@ -230,7 +258,11 @@ body.resizing{cursor:col-resize;user-select:none}
       <button data-view="pair" aria-pressed="true">PDF</button>
       <button data-view="flow" aria-pressed="false">HTML</button>
     </div>
-    <span id="langbox" class="langbox" hidden>
+    <div class="seg sizebtn" role="group" aria-label="大きさ">
+      <button data-size="-1" aria-label="小さくする" title="小さくする">A</button>
+      <button data-size="1" aria-label="大きくする" title="大きくする">A</button>
+    </div>
+    <span id="langbox" class="langbox">
       <label class="pick"><span>言語</span>
         <select id="lang">
           <option value="orig">原文（English）</option>
@@ -242,15 +274,24 @@ body.resizing{cursor:col-resize;user-select:none}
     <button class="btn small ghost" id="save">ライブラリに保存</button>
   </div>
 
-  <div class="pagetabs">
-    <div class="seg" role="group" aria-label="見る側">
-      <button data-sideview="jp" aria-pressed="true">日本語</button>
-      <button data-sideview="en" aria-pressed="false">原文</button>
-    </div>
-  </div>
+  <div class="readwrap">
+  <aside class="mini" id="mini" aria-label="ライブラリ">
+    <button class="mhead" id="minitoggle" aria-expanded="false" title="ライブラリを開く・しまう">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3v12M7 3v12M11 4l3.5 10.5"/></svg>
+      <span>ライブラリ</span>
+    </button>
+    <input id="miniq" type="search" placeholder="探す" aria-label="ライブラリを探す">
+    <ul id="minilist"></ul>
+  </aside>
+  <div class="readmain">
   <section id="pair" class="pair">
-    <div data-side="en"><h3>原文</h3><div id="pages-en"></div></div>
-    <div data-side="jp" class="on"><h3>日本語訳</h3><div id="pages-jp"></div></div>
+    <div class="stage" id="pstage">
+      <div class="pcols">
+        <div data-side="en"><h3>原文</h3><div id="pages-en"></div></div>
+        <div data-side="jp"><h3>日本語訳</h3><div id="pages-jp"></div></div>
+      </div>
+      <div class="grip" id="pgrip" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div>
+    </div>
   </section>
 
   <section id="flow" class="flow" hidden>
@@ -263,6 +304,8 @@ body.resizing{cursor:col-resize;user-select:none}
       <div class="grip" id="grip" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div>
     </div>
   </section>
+  </div>
+  </div>
 </main>
 
 <!-- ライブラリ -->
@@ -349,6 +392,7 @@ function translate(){
 function openPaper(){
   $("#rttl").textContent = PAPER.title_ja; go("read");
   $("#lang").value = lang; applySize(); $("#flow").classList.toggle("notoc", !prefs.toc); $("#toctoggle").setAttribute("aria-expanded", prefs.toc);
+  setMini(prefs.mini); renderMini();
   setView(prefs.view);
 }
 $("#drop").addEventListener("click", translate);
@@ -388,19 +432,20 @@ function sheet(lang, secs, first){
     + (sec.eq ? `<p class="eq">${sec.eq}</p>` : "")
     + (sec.s2 ? `<p>${sec.s2.map(p=>span(p,lang)).join(L?"":" ")}</p>` : "")).join("");
   const head = first ? `<p class="head">${L?PAPER.title_ja:PAPER.title_en}</p><p class="au">${PAPER.authors}</p>` : "";
-  return `<div class="sheet ${L?"jp":"en"}">${head}<div class="cols">${body}</div></div>`;
+  return `<div class="sheet ${L?"jp":"en"}"><div class="pg">${head}<div class="cols">${body}</div></div></div>`;
 }
 const S = PAPER.sections;
 $("#pages-en").innerHTML = sheet("en", S.slice(0,2), true) + sheet("en", S.slice(2), false);
 $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice(2), false);
 
 // 最後に使った表示を覚えておき、次に開いたときはそのままにする
-const prefs = {view:"pair", lang:"ja", bi:false, toc:true, w:680, split:50};
+const prefs = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, w:680, split:50, fs:1, pz:1280, pw:640, psplit:50, mini:false};
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader") || "{}")); } catch (e) {}
 function savePrefs(){ try { localStorage.setItem("pt-reader", JSON.stringify(prefs)); } catch (e) {} }
 
 // HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
-let lang = prefs.lang, bi = prefs.bi;
+let lang = prefs.lang, bi = prefs.bi, view = prefs.view;
+const both = () => lang !== "orig" && (view === "pair" ? prefs.pbi : prefs.bi);   // 対訳は表示ごとに覚える
 const T = t => t.replace("{term}", "作業記憶");
 // 1つの言語で論文をまるごと組む。先頭が題名と著者、その後ろに節ごとのかたまりが続く
 function docParts(L, ids){
@@ -413,13 +458,20 @@ function docParts(L, ids){
       + (sec.s2 ? para(sec.s2) : ""))];
 }
 function renderFlow(){
-  const O = lang === "orig", B = bi && !O;
+  const O = lang === "orig", B = both();
   $("#flow").classList.toggle("bi", B); $("#art").classList.toggle("duo", B);
   if (B) {   // 対訳：原文の論文と訳の論文をそのまま左右に並べ、節の頭だけ高さをそろえる
     const en = docParts("en", false), ja = docParts("ja", true);
     $("#art").innerHTML = en.map((x,i) => `<div class="cell">${x}</div><div class="cell">${ja[i]}</div>`).join("");
   } else $("#art").innerHTML = docParts(O ? "en" : "ja", true).join("");
   $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
+  $("#bi").disabled = O; $("#bi").checked = B;
+}
+// PDFの表示も同じ「言語」と「対訳」に従う。対訳なら原文と訳を左右に、そうでなければ片方だけ
+function renderPair(){
+  const O = lang === "orig", B = both();
+  $("#pair").classList.toggle("one", !B);
+  $('#pair [data-side="en"]').classList.toggle("off", !B && !O); $('#pair [data-side="jp"]').classList.toggle("off", !B && O);
   $("#bi").disabled = O; $("#bi").checked = B;
 }
 const byId = id => { for (const sec of S) for (const p of [...sec.s, ...(sec.s2||[])]) if (p.id == id) return p; };
@@ -466,7 +518,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-tr]")) return showPop();
   const whole = e.target.closest("[data-whole]"); if (whole) { getSelection().removeAllRanges(); return toggleSentence(whole.dataset.whole); }
   const close = e.target.closest("[data-close]"); if (close) return close.remove();
-  const x = e.target.closest("#art .s"); if (!x || bi || e.target.closest(".term")) return;
+  const x = e.target.closest("#art .s"); if (!x || both() || e.target.closest(".term")) return;
   clearTimeout(tapTimer);
   if (e.detail > 1) return;                                      // ダブルクリックは語の選択として扱う
   tapTimer = setTimeout(() => { if (!String(getSelection()).trim() && x.isConnected) toggleSentence(x.dataset.s); }, 220);
@@ -474,7 +526,7 @@ document.addEventListener("click", e => {
 let tapTimer;
 // 選んだ範囲は、かかっている語句だけを訳す（文全体にはしない）
 document.addEventListener("mouseup", e => {
-  if (bi || e.target.closest("#pop")) return;
+  if (both() || e.target.closest("#pop")) return;
   const sel = getSelection(); if (!String(sel).trim() || !sel.rangeCount) return;
   const range = sel.getRangeAt(0), touches = c => {   // 選択とその語が1文字以上重なっているか
       const r = document.createRange(); r.selectNodeContents(c); const x = range.cloneRange();
@@ -492,19 +544,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); }
 document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
 
 // 表示の切り替え
-function press(group, btn){ group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn)); }
-document.addEventListener("click", e => {
-  const sv = e.target.closest("[data-sideview]");
-  if (sv) { press(sv.parentElement, sv); $$("#pair>div").forEach(d => d.classList.toggle("on", d.dataset.side === sv.dataset.sideview)); }
-});
-$("#lang").addEventListener("change", e => { lang = e.target.value; hidePop(); renderFlow(); prefs.lang = lang; savePrefs(); });
-$("#bi").addEventListener("change", e => { bi = e.target.checked; hidePop(); renderFlow(); prefs.bi = bi; savePrefs(); });
+const render = () => view === "pair" ? renderPair() : renderFlow();
+$("#lang").addEventListener("change", e => { lang = prefs.lang = e.target.value; hidePop(); render(); savePrefs(); });
+$("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.target.checked; else bi = prefs.bi = e.target.checked; hidePop(); render(); savePrefs(); });
 function setView(v){
-  $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v)); hidePop();
+  view = prefs.view = v; hidePop();
+  $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
   $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
-  $("#langbox").hidden = v === "pair"; $(".pagetabs").hidden = v !== "pair";
-  if (v === "flow") renderFlow();
-  prefs.view = v; savePrefs();
+  render(); savePrefs();
 }
 document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
 
@@ -513,19 +560,44 @@ function setToc(open){ $("#flow").classList.toggle("notoc", !open); $("#toctoggl
 $("#toctoggle").addEventListener("click", () => setToc($("#flow").classList.contains("notoc")));
 
 // 幅を変える。1本のときは本文の幅、対訳のときは左右の割合。ダブルクリックで元に戻す（対訳は左右同じ幅）
-function applySize(){ $("#flow").style.setProperty("--w", prefs.w + "px"); $("#flow").style.setProperty("--split", prefs.split + "%"); }
-$("#grip").addEventListener("pointerdown", e => {
-  e.preventDefault(); const g = $("#grip"), box = $("#stage").getBoundingClientRect(), duo = $("#art").classList.contains("duo");
-  g.setPointerCapture(e.pointerId); g.classList.add("drag"); document.body.classList.add("resizing");
-  const move = ev => {
-    if (duo) prefs.split = Math.round(Math.min(72, Math.max(28, (ev.clientX - box.left) / box.width * 100)));
-    else prefs.w = Math.round(Math.min(1100, Math.max(440, ev.clientX - box.left)));
-    applySize();
-  };
-  const up = () => { g.removeEventListener("pointermove", move); g.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); };
-  g.addEventListener("pointermove", move); g.addEventListener("pointerup", up, {once:true});
+function applySize(){
+  const f = $("#flow").style, q = $("#pair").style;
+  f.setProperty("--w", prefs.w + "px"); f.setProperty("--split", prefs.split + "%"); f.setProperty("--fs", prefs.fs);
+  q.setProperty("--pw", prefs.pw + "px"); q.setProperty("--pz", prefs.pz + "px"); q.setProperty("--psplit", prefs.psplit + "%");
+}
+const clamp = (v, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v)));
+// 境目をドラッグ：1本なら幅、左右に並んでいるなら割合。ダブルクリックで元に戻す（左右は同じ幅）
+function bindGrip(grip, stage, isDuo, keys){
+  grip.addEventListener("pointerdown", e => {
+    e.preventDefault(); const box = stage.getBoundingClientRect(), duo = isDuo();
+    grip.setPointerCapture(e.pointerId); grip.classList.add("drag"); document.body.classList.add("resizing");
+    const move = ev => { if (duo) prefs[keys.split] = clamp((ev.clientX - box.left) / box.width * 100, 28, 72); else prefs[keys.w] = clamp(ev.clientX - box.left, 420, 1100); applySize(); };
+    const up = () => { grip.removeEventListener("pointermove", move); grip.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); };
+    grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up, {once:true});
+  });
+  grip.addEventListener("dblclick", () => { if (isDuo()) prefs[keys.split] = 50; else prefs[keys.w] = keys.def; applySize(); savePrefs(); });
+}
+bindGrip($("#grip"), $("#stage"), () => $("#art").classList.contains("duo"), {w:"w", split:"split", def:680});
+bindGrip($("#pgrip"), $("#pstage"), () => !$("#pair").classList.contains("one"), {w:"pw", split:"psplit", def:640});
+
+// 大きさ：HTMLは文字の大きさ、PDFは紙の大きさ
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-size]"); if (!b) return; const d = +b.dataset.size;
+  if (view === "flow") prefs.fs = Math.round(Math.min(1.5, Math.max(0.8, prefs.fs + d * 0.1)) * 10) / 10;
+  else if (both()) prefs.pz = clamp(prefs.pz + d * 160, 800, 2080);
+  else prefs.pw = clamp(prefs.pw + d * 80, 420, 1100);
+  applySize(); savePrefs();
 });
-$("#grip").addEventListener("dblclick", () => { if ($("#art").classList.contains("duo")) prefs.split = 50; else prefs.w = 680; applySize(); savePrefs(); });
+
+// 読む画面の左のライブラリ
+function setMini(open){ $("#mini").classList.toggle("open", open); $("#minitoggle").setAttribute("aria-expanded", open); prefs.mini = open; savePrefs(); }
+function renderMini(){
+  const q = $("#miniq").value.trim().toLowerCase();
+  $("#minilist").innerHTML = LIBRARY.filter(p => !q || [p.t,p.e,p.a,p.proj,...p.tags].join(" ").toLowerCase().includes(q))
+    .map(p => `<li><button data-open class="${p.t === PAPER.title_ja ? "cur" : ""}"><b>${p.t}</b><small>${p.a}、${p.y}年</small></button></li>`).join("");
+}
+$("#minitoggle").addEventListener("click", () => setMini(!$("#mini").classList.contains("open")));
+$("#miniq").addEventListener("input", renderMini);
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
 // ライブラリ
