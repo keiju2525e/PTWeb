@@ -138,7 +138,6 @@ button{cursor:pointer}
 .sizebtn button{font-size:17px;line-height:1;font-family:var(--ui)}
 .textbtn button{min-width:34px;font-family:var(--en);line-height:1}
 .textbtn button:first-child{font-size:12px} .textbtn button:last-child{font-size:16px}
-.seg button:disabled{color:#c3cad6;cursor:not-allowed}
 
 /* 読みやすい表示 */
 .flow{--split:50%;--fs:1;--w:100%;padding:36px 20px 120px}
@@ -318,6 +317,11 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
+    <!-- 文字だけの大きさはHTMLのときだけ出る。右寄せの並びの左端に置くので、出たり消えたりしてもほかのボタンは動かない -->
+    <div class="seg textbtn" id="textseg" role="group" aria-label="文字の大きさ" hidden>
+      <button data-text="-1" aria-label="文字を小さく" title="文字を小さく（紙の幅はそのまま）">A</button>
+      <button data-text="1" aria-label="文字を大きく" title="文字を大きく（紙の幅はそのまま）">A</button>
+    </div>
     <div class="seg" id="viewseg" role="group" aria-label="表示">
       <button data-view="pair" aria-pressed="true">PDF</button>
       <button data-view="flow" aria-pressed="false">HTML</button>
@@ -325,10 +329,6 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="seg sizebtn" role="group" aria-label="大きさ">
       <button data-size="-1" aria-label="縮小" title="縮小（Ctrl＋ホイールでも）">−</button>
       <button data-size="1" aria-label="拡大" title="拡大（Ctrl＋ホイールでも）">＋</button>
-    </div>
-    <div class="seg textbtn" id="textseg" role="group" aria-label="文字の大きさ">
-      <button data-text="-1" aria-label="文字を小さく">A</button>
-      <button data-text="1" aria-label="文字を大きく">A</button>
     </div>
     <span id="langbox" class="langbox">
       <label class="pick"><span>言語</span>
@@ -699,11 +699,10 @@ bindGrips($("#stage"), "split");
 bindGrips($("#pstage"), "psplit");
 function zoom(d){ const k = zkey(); prefs[k] = zclamp(Math.round((prefs[k] + d * 0.1) * 10) / 10); applySize(); savePrefs(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-size]"); if (b) zoom(+b.dataset.size); });
-// 文字だけの大きさ（HTMLだけ）：紙の幅はそのままで、文字が変わって折り返す。PDFでは使えないので、場所は残したまま押せなくする
+// 文字だけの大きさ（HTMLだけ）：紙の幅はそのままで、文字が変わって折り返す。PDFのときは出さない
 document.addEventListener("click", e => { const b = e.target.closest("[data-text]"); if (!b || b.disabled) return;
   prefs.ht = Math.round(Math.min(1.8, Math.max(0.6, prefs.ht + b.dataset.text * 0.1)) * 10) / 10; applySize(); savePrefs(); });
-function applyTextBtn(){ const off = view !== "flow"; $$("#textseg button").forEach(b => { b.disabled = off;
-  b.title = off ? "PDFでは文字だけの大きさは変えられません（拡大・縮小を使います）" : b.dataset.text > 0 ? "文字を大きく（紙の幅はそのまま）" : "文字を小さく（紙の幅はそのまま）"; }); }
+function applyTextBtn(){ $("#textseg").hidden = view !== "flow"; }
 new ResizeObserver(() => applySize()).observe($(".readmain"));
 // 目次：PDFでは、見えている紙の中のその節へ移る
 document.addEventListener("click", e => { const a = e.target.closest("#toc a"); if (!a || view !== "pair") return; e.preventDefault();
