@@ -43,12 +43,6 @@ button{cursor:pointer}
 .btn{height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:500;white-space:nowrap}
 .btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn.small{height:34px;padding:0 12px;font-size:13px}
-.recent{margin-top:48px}
-.recent h2{font-size:13px;font-weight:500;color:var(--quiet);margin:0 0 8px}
-.recent ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.recent li button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px}
-.recent li button:hover{color:var(--blue)}
-.recent time{color:var(--quiet);font-size:13px;white-space:nowrap}
 
 /* 訳している間 */
 .working{max-width:640px;margin:0 auto;padding:22vh 20px;text-align:center}
@@ -63,8 +57,11 @@ button{cursor:pointer}
 .seg button{background:none;border:0;padding:6px 12px;font-size:13px;color:var(--quiet)}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.s{cursor:pointer;border-radius:2px;transition:background .1s}
-.s.hot{background:var(--marker-soft)}
+/* 乗せた文は下線で示す。塗りつぶさず、カーソルも文字用のままにして、その上からさらに選べることを伝える */
+.s{cursor:text}
+.s.hot{text-decoration:underline;text-decoration-color:#9aa6ba;text-decoration-thickness:1.5px;text-underline-offset:.32em}
+.sel .s.hot{text-decoration:none}
+#art ::selection,.sheet ::selection{background:var(--marker)}
 
 .pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--quiet)}
 .pick select{appearance:none;-webkit-appearance:none;height:34px;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:500;
@@ -74,12 +71,24 @@ button{cursor:pointer}
 .check input{width:16px;height:16px;accent-color:var(--ink);margin:0}
 .check:has(input:disabled){color:#aab1bd;cursor:default}
 .pop{position:absolute;z-index:40;max-width:320px;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.6;padding:8px 12px;border-radius:8px;box-shadow:0 6px 20px -6px rgba(28,35,48,.45)}
+.pop.ask{padding:4px}
+.pop.ask button{margin:0;border:0;padding:5px 14px;font-size:13px;font-weight:500}
 .pop small{display:block;opacity:.65;font-size:11.5px;margin-bottom:2px}
+.pop button{display:block;margin-top:8px;padding:3px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:12px}
+.pop button:hover{background:rgba(255,255,255,.14)}
+.art .src[data-close]{cursor:pointer}
 
 /* PDFの2枚並び */
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+.pair{--pz:1;--pw:640px;--split:50%;padding:24px 20px 80px;overflow-x:auto}
+.pair .stage{width:calc(100% * var(--pz));margin:0 auto}
+.pair.one .stage{width:var(--pw);max-width:100%}
+.pcols{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:20px}
+.pair.one .pcols{grid-template-columns:1fr}
+.pcols>div.off{display:none}
+
 .pair h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--quiet)}
-.sheet{background:var(--paper);box-shadow:0 1px 2px rgba(28,35,48,.08),0 8px 24px -12px rgba(28,35,48,.18);aspect-ratio:210/297;padding:6.5% 7%;margin-bottom:20px;overflow:hidden;font-size:clamp(7px,.82vw,11.5px);line-height:1.5;container-type:inline-size}
+.sheet{background:var(--paper);box-shadow:0 1px 2px rgba(28,35,48,.08),0 8px 24px -12px rgba(28,35,48,.18);aspect-ratio:210/297;padding:6.5% 7%;margin-bottom:20px;overflow:hidden;container-type:inline-size}
+.sheet .pg{font-size:1.86cqw;line-height:1.5}
 .sheet .head{font-weight:600;font-size:1.55em;line-height:1.3;margin:0 0 .5em}
 .sheet .au{color:var(--quiet);margin:0 0 1.4em}
 .sheet .cols{column-count:2;column-gap:5%;text-align:justify}
@@ -90,25 +99,78 @@ button{cursor:pointer}
 .sheet .fig div{height:9em;background:repeating-linear-gradient(135deg,var(--desk) 0 6px,#e3e7ec 6px 12px);border-radius:2px}
 .sheet .fig figcaption,.sheet .eq{font-size:.92em}
 .sheet .eq{text-align:center;margin:.8em 0;font-family:var(--en);font-style:italic}
-.sheet.en{font-family:var(--en)} .sheet.jp{font-family:var(--ja);line-height:1.62}
-.pagetabs{display:none}
+.sheet.en{font-family:var(--en)} .sheet.jp{font-family:var(--ja)} .sheet.jp .pg{font-size:1.7cqw;line-height:1.62}
+
+/* 読む画面の左：しまっておけるライブラリ */
+.readwrap{display:flex;align-items:flex-start}
+.readmain{flex:1;min-width:0}
+/* 横のパネル（読む画面のライブラリと目次、ライブラリ画面の左）。右端の線をドラッグで幅を変え、細くしすぎるとしまう。しまう印は見出しの右端 */
+.panel{--pw:220px;position:sticky;top:104px;z-index:5;flex:none;width:var(--pw);height:calc(100vh - 104px);display:flex;flex-direction:column;background:var(--paper);font-size:13px}
+.panel.shut{width:40px}
+.phead{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 9px 0 14px;color:var(--quiet);font-weight:500;white-space:nowrap;overflow:hidden}
+.pico{flex:none}
+.plabel{flex:1;min-width:0}
+.pfold{flex:none;width:26px;height:26px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:var(--quiet)}
+.pfold:hover{background:var(--desk);color:var(--ink)}
+/* しまっているとき：アイコンだけを残して、何のパネルか分かるようにする（文字に頼らないので、どの言語でも同じ）。名前は乗せると出る。帯のどこを押しても開く */
+.panel.shut{cursor:pointer}
+.panel.shut:hover{background:#fafbfc}
+.panel.shut .phead{flex-direction:column;justify-content:flex-start;gap:6px;height:auto;padding:11px 7px 0 0;overflow:visible}
+.panel.shut .plabel{display:none}
+.panel.shut .pico{width:18px;height:18px}
+.panel.shut:hover .phead{color:var(--ink)}
+.panel.shut .pbody{display:none}
+.panel.shut .pfold svg{transform:rotate(180deg)}
+.pbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+.pline{position:absolute;top:0;bottom:0;right:0;width:7px;cursor:col-resize;touch-action:none;z-index:6}
+.pline::after{content:"";position:absolute;top:0;bottom:0;right:0;width:1px;background:var(--line)}
+.pline:hover::after,.pline.drag::after{width:2px;background:#7f8da5}
+.mini input{display:block;width:calc(100% - 24px);margin:0 12px 8px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--desk)}
+.mini ul{list-style:none;margin:0;padding:0 6px 20px}
+.mini li button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px;border-radius:6px;line-height:1.5}
+.mini li button:hover{background:var(--desk)}
+.mini li button.cur{background:var(--blue-soft)}
+.mini li b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini li small{color:var(--quiet);font-size:12px}
+.mini li small i{font-style:normal;color:#d99a06}
+.mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
+.sizebtn button{min-width:34px;font-family:var(--en)}
+.sizebtn button:first-child{font-size:12px} .sizebtn button:last-child{font-size:16px;line-height:1}
 
 /* 読みやすい表示 */
-.flow{display:grid;grid-template-columns:200px minmax(0,680px);gap:48px;max-width:980px;margin:0 auto;padding:36px 20px 120px}
-.toc{position:sticky;top:120px;align-self:start;font-size:13px}
-.toc b{display:block;font-weight:500;color:var(--quiet);margin-bottom:8px}
+.flow{--w:680px;--split:50%;--fs:1;padding:36px 20px 120px}
+.stage{position:relative;min-width:0}
+.flow .stage{width:var(--w);max-width:100%;margin:0 auto}
+.flow.bi .stage{width:100%}
+.grip{position:absolute;top:0;bottom:0;right:-14px;width:14px;cursor:col-resize;touch-action:none}
+.grip::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;border-radius:1px;background:transparent;transition:background .15s}
+.grip:hover::after,.grip.drag::after{background:#9aa6ba}
+.grip.l{right:auto;left:-14px}
+.grip.mid{display:none;right:auto;left:calc(var(--split) - 10px);width:20px}
+.grip.mid::after{left:9px}
+.flow.bi .grip.mid,.pair:not(.one) .grip.mid{display:block}
+.flow.bi .grip.edge,.pair:not(.one) .grip.edge{display:none}
+body.resizing{cursor:col-resize;user-select:none}
+#toc{padding:4px 12px 20px 14px}
 .toc a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--quiet);text-decoration:none}
 .toc a:hover{color:var(--ink);border-color:var(--ink)}
 .art{background:var(--paper);padding:48px 56px;border-radius:4px;box-shadow:0 1px 2px rgba(28,35,48,.08)}
-.art h1{font-family:var(--ja);font-size:25px;line-height:1.5;margin:0 0 6px}
+.art h1{font-family:var(--ja);font-size:calc(24px*var(--fs));line-height:1.5;margin:0 0 6px}
 .art .orig{font-family:var(--en);color:var(--quiet);font-size:14px;margin:0 0 4px}
 .art .au{color:var(--quiet);font-size:13px;margin:0 0 32px}
-.art h2{font-family:var(--ui);font-size:16px;font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
-.art p{font-family:var(--ja);font-size:16.5px;line-height:2;margin:0 0 18px}
-.art p.enp{font-family:var(--en);font-size:16px;line-height:1.75;color:#3a4252}
-.art .src.j{font-family:var(--ja);font-size:15px;line-height:1.8}
-.art .src{display:block;font-family:var(--en);font-size:14.5px;line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
-.art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:18px;margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
+.art h2{font-family:var(--ui);font-size:calc(16px*var(--fs));font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
+.art p{font-family:var(--ja);font-size:calc(16px*var(--fs));line-height:2;margin:0 0 18px}
+.art p.enp{font-family:var(--en);font-size:calc(17.5px*var(--fs));line-height:1.75;color:#3a4252}
+.art.duo{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:0 20px;padding:0;background:none;box-shadow:none}
+.art.duo .cell{background:var(--paper);padding:0 44px;min-width:0}
+.art.duo .cell:nth-child(-n+2){padding-top:44px;border-radius:4px 4px 0 0}
+.art.duo .cell:nth-last-child(-n+2){padding-bottom:44px;border-radius:0 0 4px 4px}
+.art.duo .cell:nth-child(n+3) h2{margin-top:26px}
+.art h1.enp{font-family:var(--en);font-size:calc(26.5px*var(--fs));line-height:1.35}
+.art.duo .cell:nth-child(even) h2{font-size:calc(15px*var(--fs))}
+.art .src.j{font-family:var(--ja);font-size:calc(14.5px*var(--fs));line-height:1.8}
+.art .src{display:block;font-family:var(--en);font-size:calc(15.5px*var(--fs));line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
+.art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:calc(18px*var(--fs));margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
 .art .eq:hover{border-color:var(--line);background:var(--desk)}
 .art figure{margin:24px 0}
 .art figure div{height:220px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--desk) 0 10px,#e3e7ec 10px 20px)}
@@ -118,38 +180,104 @@ button{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:50}
 
 /* ライブラリ */
-.lib{display:grid;grid-template-columns:220px 1fr;max-width:1180px;margin:0 auto;min-height:calc(100vh - 52px)}
-.side{padding:24px 16px;border-right:1px solid var(--line);font-size:14px}
+.lib{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto;min-height:calc(100vh - 52px)}
+.lib .panel{top:52px;height:calc(100vh - 52px);background:none}
+.side{padding:4px 8px 24px;font-size:14px}
+.main{flex:1;min-width:0}
 .side h2{font-size:12px;font-weight:500;color:var(--quiet);margin:20px 0 6px 10px}
 .side h2:first-child{margin-top:0}
-.side button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px}
+.side button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px}
+.side button:hover{background:rgba(255,255,255,.6)}
 .side button[aria-pressed="true"]{background:var(--paper);font-weight:500}
-.side button span{color:var(--quiet);font-size:12px}
+.side button[data-f]{min-width:0} .side button[data-f]{overflow:hidden}
+.side button.over{outline:2px solid var(--blue);background:var(--blue-soft)}
+.side button span{flex:none;white-space:nowrap;color:var(--quiet);font-size:12px;font-weight:400}
+.side .fh{display:flex;align-items:center;justify-content:space-between;margin:20px 0 6px 10px}
+.side .fh h2{margin:0}
+.side .fh button{width:26px;height:26px;padding:0;justify-content:center;color:var(--quiet);font-size:17px;line-height:1}
+.side .fh button:hover{color:var(--ink)}
+.side input{display:block;width:100%;height:32px;margin:2px 0;padding:0 9px;border:1px solid var(--blue);border-radius:6px;background:var(--paper)}
 .main{padding:24px 24px 60px}
 .mainhead{display:flex;gap:10px;align-items:center;margin-bottom:14px}
 .mainhead input{flex:1;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-.rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:8px}
 .rows li+li{border-top:1px solid var(--line)}
-.rows button{display:grid;grid-template-columns:1fr auto;gap:4px 20px;width:100%;text-align:left;background:none;border:0;padding:14px 16px}
-.rows button:hover{background:#fafbfc}
+.rows li.row{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;gap:0 6px;align-items:start;padding:12px 10px 12px 8px}
+.rows li.row:hover{background:#fafbfc}
+.rows li.row.dragging{opacity:.5}
+.rows .open{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
+.rows .open:hover .t{color:var(--blue)}
+.rows .e{display:block}
+.star,.more{width:34px;height:30px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:#b3bccb}
+.star:hover,.more:hover{background:var(--desk);color:var(--ink)}
+.star svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.star[aria-pressed="true"]{color:#d99a06} .star[aria-pressed="true"] svg{fill:currentColor}
+.more{font-size:18px;line-height:1;letter-spacing:1px}
+.rows .m button{background:var(--desk);border:0;border-radius:4px;padding:1px 7px;color:#465064;font-size:12.5px}
+.rows .m button:hover{background:var(--blue-soft);color:var(--blue)}
+.rows .m .fold{background:none;border:1px solid var(--line)}
+.menu{position:absolute;z-index:30;min-width:220px;max-width:300px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px -10px rgba(28,35,48,.35);padding:6px;font-size:13.5px}
+.menu h3{margin:6px 8px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
+.menu button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:7px 8px;border-radius:6px}
+.menu button:hover{background:var(--desk)}
+.menu button[aria-checked="true"]{font-weight:500}
+.menu button[aria-checked="true"]::after{content:"✓";color:var(--blue)}
+.menu button span{color:var(--quiet);font-size:12px}
+.menu input{display:block;width:100%;height:34px;margin-bottom:4px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--desk)}
+.menu .list{max-height:260px;overflow-y:auto}
+.menu .none{padding:10px 8px;color:var(--quiet)}
+.li-more{right:10px;top:44px}
+.tagwrap{position:relative}
+.tagwrap .menu{right:0;top:42px;width:280px}
+.btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost b{font-weight:500;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px}
+.chips button{background:var(--blue-soft);color:var(--blue);border:0;border-radius:14px;padding:3px 10px}
+.chips button.clr{background:none;color:var(--quiet)}
+.side .fr{display:flex;align-items:center}
+.side .fr .sub{flex:none;width:24px;height:26px;padding:0;justify-content:center;color:var(--quiet);font-size:15px;visibility:hidden}
+.side .fr:hover .sub,.side .fr .sub:focus-visible{visibility:visible}
+.side button .pm{color:var(--blue);margin-right:6px}
+.side button i{font-style:normal;color:var(--blue);margin-right:6px;font-size:11px}
+.rows .m .proj{background:none;border:1px solid #b9c9ee;color:var(--blue)}
+.pj{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13.5px}
+.pj label{display:block;font-size:12px;color:var(--quiet);margin-bottom:6px}
+.pj textarea,.pj input[type=text]{display:block;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--desk);font:inherit;line-height:1.7;resize:vertical}
+.pj input[type=text]{height:36px;margin-bottom:12px}
+.pj .chk{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--ink);font-size:13px}
+.pj .acts{display:flex;gap:8px;margin-top:12px}
+.subh{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;font-size:13px;font-weight:500;color:var(--quiet)}
+.rows.cand{border-style:dashed;margin-bottom:6px}
+.rows.cand li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 16px}
+.rows.cand .why{font-size:12.5px;color:var(--blue)}
+.rows.cand .acts{display:flex;gap:6px}
+.f2p{margin-bottom:14px}
+.libtitle{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:17px;font-weight:600}
+.libtitle span{font-size:13px;font-weight:400;color:var(--quiet)}
 .rows .t{font-family:var(--ja);font-weight:600;font-size:15.5px;line-height:1.5}
-.rows .e{grid-column:1;font-family:var(--en);font-size:13px;color:var(--quiet)}
-.rows .m{grid-column:1;font-size:12.5px;color:var(--quiet);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.rows .e{font-family:var(--en);font-size:13px;color:var(--quiet)}
+.rows .m{font-size:12.5px;color:var(--quiet);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .tag{background:var(--desk);border-radius:4px;padding:1px 7px;color:#465064}
-.rows .p{grid-row:1/4;grid-column:2;align-self:center;width:84px;font-size:12px;color:var(--quiet);text-align:right}
+.rows .p{align-self:center;width:84px;font-size:12px;color:var(--quiet);text-align:right}
 .rows .p i{display:block;height:3px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden}
 .rows .p i b{display:block;height:100%;background:var(--ink)}
 .empty{padding:40px;text-align:center;color:var(--quiet)}
 
 @media (max-width:820px){
-  .pair{grid-template-columns:1fr;padding-top:12px}
-  .pair>div[data-side]{display:none} .pair>div.on{display:block}
-  .pagetabs{display:flex;justify-content:center;padding:10px 20px 0}
-  .sheet{font-size:clamp(7px,2.1vw,12px)}
-  .flow{grid-template-columns:1fr;padding:0 0 100px} .toc{display:none}
+  .pair{padding:12px 8px 60px}
+  .pair .stage,.pair.one .stage{width:auto}
+  .pcols{gap:6px;grid-template-columns:1fr 1fr}
+  #mini,#tocp{display:none}
+  .flow{padding:0 0 100px}
   .art{padding:28px 20px;border-radius:0;box-shadow:none}
   .art p{font-size:16px}
-  .lib{grid-template-columns:1fr} .side{border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  .flow .stage{width:auto}
+  .grip{display:none}
+  .art.duo{grid-template-columns:1fr 1fr;gap:0 2px}
+  .art.duo .cell{padding:0 12px}
+  .art.duo .cell p{font-size:13.5px;line-height:1.75}
+  .art.duo .cell h1{font-size:17px}
+  .lib{display:block} .lib .panel,.lib .panel.shut{position:static;width:auto;height:auto;border-bottom:1px solid var(--line)} .lib .pline{display:none}
   .rows .p{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -176,10 +304,6 @@ button{cursor:pointer}
     <input type="text" aria-label="論文のURL" placeholder="論文のURLを貼る（arXiv、bioRxiv、出版社のページ）">
     <button class="btn">翻訳する</button>
   </form>
-  <section class="recent">
-    <h2>最近読んだ論文</h2>
-    <ul id="recent"></ul>
-  </section>
 </main>
 
 <main id="working" class="working" hidden>
@@ -191,13 +315,15 @@ button{cursor:pointer}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <label class="pick"><span>表示</span>
-      <select id="view">
-        <option value="pair">PDF</option>
-        <option value="flow">HTML</option>
-      </select>
-    </label>
-    <span id="langbox" class="langbox" hidden>
+    <div class="seg" id="viewseg" role="group" aria-label="表示">
+      <button data-view="pair" aria-pressed="true">PDF</button>
+      <button data-view="flow" aria-pressed="false">HTML</button>
+    </div>
+    <div class="seg sizebtn" role="group" aria-label="大きさ">
+      <button data-size="-1" aria-label="小さくする" title="小さくする">A</button>
+      <button data-size="1" aria-label="大きくする" title="大きくする">A</button>
+    </div>
+    <span id="langbox" class="langbox">
       <label class="pick"><span>言語</span>
         <select id="lang">
           <option value="orig">原文（English）</option>
@@ -209,38 +335,69 @@ button{cursor:pointer}
     <button class="btn small ghost" id="save">ライブラリに保存</button>
   </div>
 
-  <div class="pagetabs">
-    <div class="seg" role="group" aria-label="見る側">
-      <button data-sideview="jp" aria-pressed="true">日本語</button>
-      <button data-sideview="en" aria-pressed="false">原文</button>
+  <div class="readwrap">
+  <aside class="panel mini" id="mini" aria-label="ライブラリ">
+    <div class="phead"><svg class="pico" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3v12M7 3v12M11 4l3.5 10.5"/></svg><span class="plabel">ライブラリ</span><button class="pfold" data-fold="mini" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="pbody">
+      <input id="miniq" type="search" placeholder="探す" aria-label="ライブラリを探す">
+      <ul id="minilist"></ul>
     </div>
-  </div>
+    <div class="pline" data-line="mini" title="ドラッグで幅を変える。細くするとしまう"></div>
+  </aside>
+  <nav class="panel" id="tocp" aria-label="目次" hidden>
+    <div class="phead"><svg class="pico" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h1M7 4.5h8M3 9h1M7 9h8M3 13.5h1M7 13.5h8"/></svg><span class="plabel">目次</span><button class="pfold" data-fold="toc" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="pbody toc"><div id="toc"></div></div>
+    <div class="pline" data-line="toc" title="ドラッグで幅を変える。細くするとしまう"></div>
+  </nav>
+  <div class="readmain">
   <section id="pair" class="pair">
-    <div data-side="en"><h3>原文</h3><div id="pages-en"></div></div>
-    <div data-side="jp" class="on"><h3>日本語訳</h3><div id="pages-jp"></div></div>
+    <div class="stage" id="pstage">
+      <div class="pcols">
+        <div data-side="en"><h3>原文</h3><div id="pages-en"></div></div>
+        <div data-side="jp"><h3>日本語訳</h3><div id="pages-jp"></div></div>
+      </div>
+      <div class="grip edge l" data-dir="-1" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div><div class="grip edge" data-dir="1" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div><div class="grip mid" title="ドラッグで左右の割合を変える。ダブルクリックで半々に戻す"></div>
+    </div>
   </section>
 
   <section id="flow" class="flow" hidden>
-    <nav class="toc" aria-label="目次"><b>目次</b><div id="toc"></div></nav>
-    <article class="art" id="art"></article>
+    <div class="stage" id="stage">
+      <article class="art" id="art"></article>
+      <div class="grip edge l" data-dir="-1" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div><div class="grip edge" data-dir="1" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div><div class="grip mid" title="ドラッグで左右の割合を変える。ダブルクリックで半々に戻す"></div>
+    </div>
   </section>
+  </div>
+  </div>
 </main>
 
 <!-- ライブラリ -->
 <main id="lib" class="lib" hidden>
-  <aside class="side">
-    <h2>ライブラリ</h2>
-    <div id="f-all"></div>
-    <h2>プロジェクト</h2>
-    <div id="f-proj"></div>
-    <h2>タグ</h2>
-    <div id="f-tag"></div>
+  <aside class="panel" id="sidep" aria-label="ライブラリの絞り込み">
+    <div class="phead"><svg class="pico" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3v12M7 3v12M11 4l3.5 10.5"/></svg><span class="plabel">ライブラリ</span><button class="pfold" data-fold="side" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="pbody side">
+    <div id="f-top"></div>
+    <div class="fh"><h2>フォルダ</h2><button id="newfolder" title="フォルダを作る" aria-label="フォルダを作る">＋</button></div>
+    <div id="f-folder"></div>
+    <div class="fh"><h2>プロジェクト</h2><button id="newproject" title="プロジェクトを作る" aria-label="プロジェクトを作る">＋</button></div>
+    <div id="f-project"></div>
+    </div>
+    <div class="pline" data-line="side" title="ドラッグで幅を変える。細くするとしまう"></div>
   </aside>
   <section class="main">
+    <h1 class="libtitle" id="libtitle"></h1>
     <div class="mainhead">
       <input id="q" type="search" placeholder="題名、著者、タグで探す" aria-label="ライブラリを探す">
+      <div class="tagwrap">
+        <button class="btn small ghost" id="tagbtn" aria-expanded="false">タグ</button>
+        <div class="menu" id="tagmenu" hidden>
+          <input id="tagq" type="search" placeholder="タグを探す" aria-label="タグを探す">
+          <div class="list" id="taglist"></div>
+        </div>
+      </div>
       <button class="btn small" data-go="home">論文を追加</button>
     </div>
+    <div class="chips" id="chips" hidden></div>
+    <div id="pjpanel"></div>
     <ul class="rows" id="rows"></ul>
   </section>
 </main>
@@ -281,11 +438,11 @@ const PAPER = {
 const TERM = '<span class="term" tabindex="0" data-tip="作業記憶（working memory）：情報を数秒から数十秒のあいだ保持し、操作するための仕組み。">作業記憶</span>';
 
 const LIBRARY = [
-  {t:PAPER.title_ja,e:PAPER.title_en,a:"Tanaka ほか",y:2026,proj:"ハエの作業記憶",tags:["ドーパミン","キノコ体"],prog:35,when:"今日"},
-  {t:"前頭前野における作業記憶の門番モデルの再検討",e:"Revisiting gating models of prefrontal working memory",a:"Rossi & Lee",y:2025,proj:"ハエの作業記憶",tags:["計算モデル","前頭前野"],prog:100,when:"昨日"},
-  {t:"レイアウトを保ったPDF翻訳のための中間表現",e:"An intermediate representation for layout-preserving PDF translation",a:"Qi ほか",y:2026,proj:"PT",tags:["PDF解析","機械翻訳"],prog:60,when:"3日前"},
-  {t:"種をまたいだ脳活動の符号化モデル",e:"Cross-species encoding models of brain activity",a:"Ito ほか",y:2024,proj:"修論",tags:["符号化モデル","fMRI"],prog:0,when:"先週"},
-  {t:"文書解析はどこまで解けたのか",e:"How far is document parsing from solved?",a:"Wang ほか",y:2026,proj:"PT",tags:["PDF解析","ベンチマーク"],prog:15,when:"先週"}
+  {t:PAPER.title_ja,e:PAPER.title_en,a:"Tanaka ほか",y:2026,folder:"ハエの作業記憶",tags:["ドーパミン","キノコ体"],prog:35,when:"今日"},
+  {t:"前頭前野における作業記憶の門番モデルの再検討",e:"Revisiting gating models of prefrontal working memory",a:"Rossi & Lee",y:2025,folder:"ハエの作業記憶",tags:["計算モデル","前頭前野"],prog:100,when:"昨日"},
+  {t:"レイアウトを保ったPDF翻訳のための中間表現",e:"An intermediate representation for layout-preserving PDF translation",a:"Qi ほか",y:2026,folder:"PT",tags:["PDF解析","機械翻訳"],prog:60,when:"3日前"},
+  {t:"種をまたいだ脳活動の符号化モデル",e:"Cross-species encoding models of brain activity",a:"Ito ほか",y:2024,folder:"修論",tags:["符号化モデル","fMRI"],prog:0,when:""},
+  {t:"文書解析はどこまで解けたのか",e:"How far is document parsing from solved?",a:"Wang ほか",y:2026,folder:"PT/PDF解析",tags:["PDF解析","ベンチマーク"],prog:15,when:"先週"}
 ];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -307,17 +464,39 @@ function translate(){
   steps.forEach(([m,w],i) => setTimeout(() => { $("#wmsg").textContent = m; $("#wbar").style.width = w+"%"; }, 80 + i*750));
   setTimeout(openPaper, 80 + steps.length*750);
 }
-function openPaper(){ $("#rttl").textContent = PAPER.title_ja; go("read"); }
+function openPaper(){
+  $("#rttl").textContent = PAPER.title_ja; go("read");
+  $("#lang").value = lang; applySize();
+  renderMini();
+  setView(prefs.view);
+}
 $("#drop").addEventListener("click", translate);
 ["dragover","dragleave","drop"].forEach(ev => $("#drop").addEventListener(ev, e => { e.preventDefault(); $("#drop").classList.toggle("over", ev === "dragover"); if (ev === "drop") translate(); }));
 $("#urlform").addEventListener("submit", e => { e.preventDefault(); translate(); });
-$("#recent").innerHTML = LIBRARY.slice(0,3).map(p => `<li><button data-open><span>${p.t}</span><time>${p.when}</time></button></li>`).join("");
 document.addEventListener("click", e => { if (e.target.closest("[data-open]")) openPaper(); });
 
-// 文に通し番号を振り、両方の表示で同じ番号を使う
+// 文に通し番号を振る。各文は語の単位に分けてあり、同じ番号の語が原文と訳で対応する（0 は対応なし）
+const CH = [
+ {"en": [[1, "Working memory"], [2, "must be"], [5, "both"], [3, "stable"], [5, "and"], [4, "flexible."]], "ja": [[1, "作業記憶は、"], [3, "安定している"], [5, "と同時に"], [4, "柔軟で"], [2, "なければならない。"]]},
+ {"en": [[0, "How"], [1, "a small"], [2, "circuit"], [3, "decides"], [4, "when"], [5, "to overwrite"], [6, "stored"], [7, "information"], [8, "remains unclear."]], "ja": [[1, "小さな"], [2, "回路が、"], [6, "蓄えた"], [7, "情報を"], [4, "いつ"], [5, "上書きするかを"], [3, "どう決めているのかは、"], [8, "まだ分かっていない。"]]},
+ {"en": [[1, "Here"], [2, "we show that"], [3, "a single class of"], [4, "dopaminergic"], [5, "neurons"], [6, "gates"], [7, "updates"], [8, "in"], [9, "the fly"], [10, "mushroom body."]], "ja": [[1, "本研究では、"], [3, "1種類の"], [4, "ドーパミン作動性"], [5, "ニューロンが、"], [9, "ハエの"], [10, "キノコ体"], [8, "における"], [7, "更新を"], [6, "制御している"], [2, "ことを示す。"]]},
+ {"en": [[1, "Animals"], [2, "keep"], [3, "recent"], [4, "sensory"], [5, "information"], [2, "available"], [6, "for a few seconds"], [7, "to guide"], [8, "behavior."]], "ja": [[1, "動物は、"], [8, "行動を"], [7, "導くために、"], [3, "直前の"], [4, "感覚"], [5, "情報を"], [6, "数秒のあいだ"], [2, "保持する。"]]},
+ {"en": [[1, "This"], [2, "short-term"], [3, "store,"], [4, "often"], [5, "called"], [6, "working memory,"], [7, "has been studied"], [8, "mostly"], [9, "in primates"], [11, "and"], [10, "rodents."]], "ja": [[6, "{term}"], [5, "と呼ばれる"], [4, "ことの多い"], [1, "この"], [2, "短期の"], [3, "貯蔵は、"], [8, "主に"], [9, "霊長類"], [11, "と"], [10, "齧歯類で"], [7, "研究されてきた。"]]},
+ {"en": [[1, "The fly"], [2, "brain"], [3, "offers"], [4, "a compact"], [5, "circuit"], [0, "in which"], [6, "every"], [7, "neuron"], [8, "can be identified."]], "ja": [[1, "ハエの"], [2, "脳は、"], [6, "すべての"], [7, "ニューロンを"], [8, "同定できる"], [4, "小さな"], [5, "回路を"], [3, "提供する。"]]},
+ {"en": [[1, "We"], [2, "asked whether"], [3, "dopamine"], [4, "acts as"], [5, "a gate"], [6, "that permits"], [7, "new"], [8, "odors"], [9, "to replace"], [10, "old ones."]], "ja": [[1, "私たちは、"], [3, "ドーパミンが、"], [7, "新しい"], [8, "匂いが"], [10, "古い匂いに"], [9, "置き換わることを"], [6, "許す"], [5, "門として"], [4, "働くのか"], [2, "を調べた。"]]},
+ {"en": [[1, "Silencing"], [2, "these"], [3, "neurons"], [4, "made flies"], [5, "keep responding"], [6, "to the first"], [7, "odor"], [8, "even after"], [9, "a second"], [10, "odor"], [11, "was presented."]], "ja": [[2, "これらの"], [3, "ニューロンを"], [1, "抑制すると、"], [4, "ハエは"], [9, "2つ目の"], [10, "匂いが"], [11, "提示された"], [8, "後も、"], [6, "1つ目の"], [7, "匂いに"], [5, "反応し続けた。"]]},
+ {"en": [[1, "Activating them"], [2, "had"], [3, "the opposite"], [4, "effect"], [0, "and"], [5, "erased"], [6, "the stored"], [7, "odor"], [8, "within"], [9, "one second."]], "ja": [[1, "活性化すると"], [3, "逆の"], [4, "効果が"], [2, "生じ、"], [6, "蓄えられた"], [7, "匂いは"], [9, "1秒"], [8, "以内に"], [5, "消去された。"]]},
+ {"en": [[1, "The update"], [2, "probability"], [3, "followed"], [4, "a simple"], [5, "threshold"], [6, "rule."]], "ja": [[1, "更新の"], [2, "確率は、"], [4, "単純な"], [5, "しきい値の"], [6, "規則に"], [3, "従った。"]]},
+ {"en": [[1, "Here"], [2, "d"], [0, "is"], [3, "the dopamine"], [4, "signal,"], [5, "g"], [6, "the gain,"], [0, "and"], [7, "θ"], [8, "the threshold."]], "ja": [[1, "ここで "], [2, "d は"], [3, "ドーパミン"], [4, "信号、"], [5, "g は"], [6, "利得、"], [7, "θ は"], [8, "しきい値である。"]]},
+ {"en": [[1, "The same"], [2, "rule"], [3, "explained"], [4, "behavior"], [5, "across"], [6, "three"], [7, "odor"], [8, "pairs."]], "ja": [[1, "同じ"], [2, "規則で、"], [6, "3組の"], [7, "匂いの"], [8, "組み合わせ"], [5, "にわたる"], [4, "行動を"], [3, "説明できた。"]]},
+ {"en": [[1, "Our"], [2, "results"], [3, "suggest that"], [4, "gating,"], [5, "rather than"], [6, "storage,"], [7, "is the role"], [8, "of dopamine"], [9, "in this"], [10, "circuit."]], "ja": [[1, "私たちの"], [2, "結果は、"], [9, "この"], [10, "回路における"], [8, "ドーパミンの"], [7, "役割が、"], [6, "貯蔵"], [5, "ではなく"], [4, "門の開閉である"], [3, "ことを示唆する。"]]},
+ {"en": [[1, "A similar"], [2, "division of labor"], [3, "has been proposed"], [4, "for"], [5, "the mammalian"], [6, "prefrontal cortex."]], "ja": [[1, "同様の"], [2, "分業は、"], [5, "哺乳類の"], [6, "前頭前野"], [4, "についても"], [3, "提案されている。"]]},
+ {"en": [[1, "Whether"], [2, "the threshold"], [3, "itself"], [4, "is learned"], [5, "is an open"], [6, "question."]], "ja": [[2, "しきい値"], [3, "そのものが"], [4, "学習される"], [1, "のかは、"], [5, "未解決の"], [6, "問いである。"]]}
+];
 let n = 0;
-PAPER.sections.forEach(sec => { sec.s.forEach(p => p.id = n++); (sec.s2||[]).forEach(p => p.id = n++); });
-const span = (p, lang) => `<span class="s" data-s="${p.id}">${(lang === "ja" ? p[1] : p[0]).replace("{term}", lang === "ja" ? "作業記憶" : "")}</span>`;
+PAPER.sections.forEach(sec => [...sec.s, ...(sec.s2||[])].forEach(p => { p.id = n; p[0] = CH[n].en.map(c=>c[1]).join(" "); p[1] = CH[n].ja.map(c=>c[1]).join(""); n++; }));
+const span = (p, lang, rich) => `<span class="s" data-s="${p.id}">` + CH[p.id][lang].map(([k,t]) =>
+  `<span class="c" data-k="${k}">${t === "{term}" ? (rich ? TERM : "作業記憶") : t}</span>`).join(lang === "en" ? " " : "") + `</span>`;
 
 // PDFを並べる
 function sheet(lang, secs, first){
@@ -327,112 +506,328 @@ function sheet(lang, secs, first){
     + (sec.eq ? `<p class="eq">${sec.eq}</p>` : "")
     + (sec.s2 ? `<p>${sec.s2.map(p=>span(p,lang)).join(L?"":" ")}</p>` : "")).join("");
   const head = first ? `<p class="head">${L?PAPER.title_ja:PAPER.title_en}</p><p class="au">${PAPER.authors}</p>` : "";
-  return `<div class="sheet ${L?"jp":"en"}">${head}<div class="cols">${body}</div></div>`;
+  return `<div class="sheet ${L?"jp":"en"}"><div class="pg">${head}<div class="cols">${body}</div></div></div>`;
 }
 const S = PAPER.sections;
 $("#pages-en").innerHTML = sheet("en", S.slice(0,2), true) + sheet("en", S.slice(2), false);
 $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice(2), false);
 
+// 最後に使った表示を覚えておき、次に開いたときはそのままにする
+// w・pw は1本で読むときの幅、split・psplit は対訳の左右の割合（%）、fs は文字、pz は対訳のPDFの拡大率
+const prefs = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:200, miniw:264, side:true, sidew:230, w:680, split:50, fs:1, pz:1, pw:640, psplit:50, mini:false};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-4") || "{}")); } catch (e) {}
+function savePrefs(){ try { localStorage.setItem("pt-reader-4", JSON.stringify(prefs)); } catch (e) {} }
+
 // HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
-let lang = "ja", bi = false;
+let lang = prefs.lang, bi = prefs.bi, view = prefs.view;
+const both = () => lang !== "orig" && (view === "pair" ? prefs.pbi : prefs.bi);   // 対訳は表示ごとに覚える
 const T = t => t.replace("{term}", "作業記憶");
-function renderFlow(){
-  const O = lang === "orig";
-  const para = list => O ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`
-    : `<p>${list.map(p=>span(p,"ja")).join("")}</p>` + (bi ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>` : "");
-  $("#art").innerHTML = `<h1>${O?PAPER.title_en:PAPER.title_ja}</h1><p class="au">${PAPER.authors}</p>`
-    + S.map((sec,i) => `<h2 id="sec${i}">${O?sec.h_en:sec.h_ja}</h2>${para(sec.s)}`
-      + (sec.fig ? `<figure><div></div><figcaption>${O?sec.fig[0]:sec.fig[1]}</figcaption></figure>` : "")
+// 1つの言語で論文をまるごと組む。先頭が題名と著者、その後ろに節ごとのかたまりが続く
+function docParts(L, ids){
+  const E = L === "en";
+  const para = list => E ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>` : `<p>${list.map(p=>span(p,"ja",true)).join("")}</p>`;
+  return [`<h1${E?' class="enp"':""}>${E?PAPER.title_en:PAPER.title_ja}</h1><p class="au">${PAPER.authors}</p>`,
+    ...S.map((sec,i) => `<h2${ids?` id="sec${i}"`:""}>${E?sec.h_en:sec.h_ja}</h2>${para(sec.s)}`
+      + (sec.fig ? `<figure><div></div><figcaption>${E?sec.fig[0]:sec.fig[1]}</figcaption></figure>` : "")
       + (sec.eq ? `<button class="eq" data-tex="P(\\mathrm{update}) = \\sigma(g \\cdot d - \\theta)" title="押すとTeXをコピー">${sec.eq}</button>` : "")
-      + (sec.s2 ? para(sec.s2) : "")).join("");
-  if (!O) $("#art").innerHTML = $("#art").innerHTML.replace("作業記憶と呼ばれる", TERM + "と呼ばれる");
+      + (sec.s2 ? para(sec.s2) : ""))];
+}
+function renderFlow(){
+  const O = lang === "orig", B = both();
+  $("#flow").classList.toggle("bi", B); $("#art").classList.toggle("duo", B);
+  if (B) {   // 対訳：原文の論文と訳の論文をそのまま左右に並べ、節の頭だけ高さをそろえる
+    const en = docParts("en", false), ja = docParts("ja", true);
+    $("#art").innerHTML = en.map((x,i) => `<div class="cell">${x}</div><div class="cell">${ja[i]}</div>`).join("");
+  } else $("#art").innerHTML = docParts(O ? "en" : "ja", true).join("");
   $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
-  $("#bi").disabled = O; $("#bi").checked = bi && !O;
+  $("#bi").disabled = O; $("#bi").checked = B;
+}
+// PDFの表示も同じ「言語」と「対訳」に従う。対訳なら原文と訳を左右に、そうでなければ片方だけ
+function renderPair(){
+  const O = lang === "orig", B = both();
+  $("#pair").classList.toggle("one", !B);
+  $('#pair [data-side="en"]').classList.toggle("off", !B && !O); $('#pair [data-side="jp"]').classList.toggle("off", !B && O);
+  $("#bi").disabled = O; $("#bi").checked = B;
 }
 const byId = id => { for (const sec of S) for (const p of [...sec.s, ...(sec.s2||[])]) if (p.id == id) return p; };
 
-// 文の上に乗ると、原文と訳の同じ文が光る
-document.addEventListener("mouseover", e => { const s = e.target.closest(".s"); $$(".s.hot").forEach(x => x.classList.remove("hot")); if (s) $$(`[data-s="${s.dataset.s}"]`).forEach(x => x.classList.add("hot")); });
+// 文の上に乗ると、その文に下線が付く（PDFでは原文と訳の両方）
+document.addEventListener("mouseover", e => { const x = e.target.closest(".s"); $$(".s.hot").forEach(y => y.classList.remove("hot")); if (x) $$(`.s[data-s="${x.dataset.s}"]`).forEach(y => y.classList.add("hot")); });
+document.addEventListener("mousedown", e => { if (e.target.closest("#art")) $("#art").classList.add("sel"); });
+document.addEventListener("mouseup", () => $("#art").classList.remove("sel"));
 
-// 文を押すと、その文だけもう一方の言語が開く。もう一度押すと閉じる
-document.addEventListener("click", e => {
-  if (e.target.closest(".term")) return;
-  const s = e.target.closest("#art .s"); if (!s || bi) return;
-  clearTimeout(tapTimer);
-  tapTimer = setTimeout(() => {                          // 語を選ぶ操作（ダブルクリックやドラッグ）と区別するため、少し待つ
-    if (String(getSelection()).trim() || !s.isConnected) return;
-    const next = s.nextElementSibling;
-    if (next && next.classList.contains("src")) { next.remove(); return; }
-    const p = byId(s.dataset.s), O = lang === "orig";
-    s.insertAdjacentHTML("afterend", `<span class="src${O?" j":""}">${O ? T(p[1]) : p[0]}</span>`);
-  }, 230);
-});
-let tapTimer;
-document.addEventListener("dblclick", () => clearTimeout(tapTimer));
-document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
-
-// 語や句を選ぶと、その部分だけの訳が出る
-const WORDS = [["working memory","作業記憶"],["animals","動物"],["keep","保持する"],["recent","直前の"],["guide","導く"],["seconds","秒"],["store","貯蔵"],["compact","小さな"],["identified","同定される"],["replace","置き換える"],["erased","消去した"],["rule","規則"],["results","結果"],["role","役割"],["question","問い"],["dopaminergic neurons","ドーパミン作動性ニューロン"],["dopamine","ドーパミン"],["mushroom body","キノコ体"],["neurons","ニューロン"],["neuron","ニューロン"],["circuit","回路"],["odors","匂い"],["odor","匂い"],["threshold","しきい値"],["gain","利得"],["gate","門"],["gates","制御する"],["gating","門の開閉"],["updates","更新"],["update","更新"],["overwrite","上書きする"],["stable","安定した"],["flexible","柔軟な"],["behavior","行動"],["primates","霊長類"],["rodents","齧歯類"],["prefrontal cortex","前頭前野"],["silencing","抑制"],["activating","活性化"],["storage","貯蔵"],["delay period","遅延期間"],["probability","確率"],["flies","ハエ"],["fly","ハエ"],["brain","脳"],["sensory information","感覚情報"],["learned","学習される"]];
-function lookup(text){   // [見出しにする語, 訳] を返す
-  const raw = text.trim(), t = raw.toLowerCase(), en = /[a-z]/.test(t);
-  const hit = WORDS.find(w => w[0] === t || w[1] === raw)
-    || WORDS.find(w => en ? (t.includes(w[0]) || (t.length > 3 && w[0].includes(t))) : (raw.includes(w[1]) || (raw.length > 1 && w[1].includes(raw))));
-  return hit ? (en ? [hit[0], hit[1]] : [hit[1], hit[0]]) : null;
-}
-function hidePop(){ $("#pop").hidden = true; }
-document.addEventListener("mouseup", e => {
-  if (e.target.closest("#pop")) return;
-  const sel = getSelection(), text = String(sel).trim();
-  if (!text || text.length > 80 || !sel.rangeCount || !e.target.closest("#art")) return hidePop();
-  const node = sel.anchorNode.parentElement.closest(".s"); if (!node) return hidePop();
-  const p = byId(node.dataset.s), hit = lookup(text), fromEn = /[a-zA-Z]/.test(text);
-  const out = hit ? hit[1] : (fromEn ? T(p[1]) : p[0]);
-  const pop = $("#pop"), r = sel.getRangeAt(0).getBoundingClientRect();
-  pop.innerHTML = `<small>${hit ? hit[0] : "この文の訳"}</small>${out}`; pop.hidden = false;
+// 文を押すと文全体の訳が開閉する。ドラッグやダブルクリックで選ぶと、選んだ部分だけの訳が出る
+const other = () => lang === "orig" ? "ja" : "en";
+// 選んだ語に対応する相手側の語だけを、相手の語順で並べる。文末の句読点と助詞は落とす
+const textOf = (sid, keys, l) => {
+  let out = CH[sid][l].filter(c => keys.includes(c[0])).map(c => T(c[1])).join(l === "en" ? " " : "").trim().replace(/[、。,.]+$/, "");
+  if (l === "ja") { const cut = out.replace(/(は|が|を|に|で|の|と)$/, ""); if (cut.length >= 2) out = cut; }
+  return out;
+};
+// 選んだ直後は「訳す」のボタンだけを出す。押して初めて訳が出る
+let pending = null;
+function hidePop(){ $("#pop").hidden = true; $("#pop").classList.remove("ask"); pending = null; }
+function place(r){
+  const pop = $("#pop"); pop.hidden = false;
   pop.style.left = Math.max(12, Math.min(scrollX + r.left, scrollX + innerWidth - pop.offsetWidth - 12)) + "px";
   pop.style.top = (scrollY + r.bottom + 8) + "px";
+}
+function askPop(rect, sid, keys, label){
+  pending = {rect, sid, keys, label};
+  $("#pop").classList.add("ask"); $("#pop").innerHTML = `<button data-tr>訳す</button>`; place(rect);
+}
+function showPop(){
+  const {rect, sid, keys, label} = pending;
+  $("#pop").classList.remove("ask");
+  $("#pop").innerHTML = `<small>${label}</small><div>${textOf(sid, keys, other())}</div><button data-whole="${sid}">文全体</button>`;
+  place(rect);
+}
+function toggleSentence(sid){
+  const all = $$(`#art .s[data-s="${sid}"]`), s = all[0], next = s.nextElementSibling;
+  hidePop();
+  if (next && next.classList.contains("src")) { next.remove(); return; }
+  const p = byId(sid), O = lang === "orig";
+  s.insertAdjacentHTML("afterend", `<span class="src${O?" j":""}" data-close title="押すと閉じる">${O ? T(p[1]) : p[0]}</span>`);
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-tr]")) return showPop();
+  const whole = e.target.closest("[data-whole]"); if (whole) { getSelection().removeAllRanges(); return toggleSentence(whole.dataset.whole); }
+  const close = e.target.closest("[data-close]"); if (close) return close.remove();
+  const x = e.target.closest("#art .s"); if (!x || both() || e.target.closest(".term")) return;
+  clearTimeout(tapTimer);
+  if (e.detail > 1) return;                                      // ダブルクリックは語の選択として扱う
+  tapTimer = setTimeout(() => { if (!String(getSelection()).trim() && x.isConnected) toggleSentence(x.dataset.s); }, 220);
 });
-document.addEventListener("mousedown", e => { if (!e.target.closest("#pop")) hidePop(); });
+let tapTimer;
+// 選んだ範囲は、かかっている語句だけを訳す（文全体にはしない）
+document.addEventListener("mouseup", e => {
+  if (both() || e.target.closest("#pop")) return;
+  const sel = getSelection(); if (!String(sel).trim() || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0), touches = c => {   // 選択とその語が1文字以上重なっているか
+      const r = document.createRange(); r.selectNodeContents(c); const x = range.cloneRange();
+      if (x.compareBoundaryPoints(Range.END_TO_START, r) >= 0 || x.compareBoundaryPoints(Range.START_TO_END, r) <= 0) return false;
+      if (x.compareBoundaryPoints(Range.START_TO_START, r) < 0) x.setStart(r.startContainer, r.startOffset);
+      if (x.compareBoundaryPoints(Range.END_TO_END, r) > 0) x.setEnd(r.endContainer, r.endOffset);
+      return x.toString().trim().length > 0; },
+    hit = $$("#art .c").filter(touches); if (!hit.length) return;
+  const sid = hit[0].closest(".s").dataset.s, keys = [...new Set(hit.filter(c => c.closest(".s").dataset.s === sid).map(c => +c.dataset.k))].filter(k => k > 0);
+  if (!keys.length) return hidePop();
+  askPop(range.getBoundingClientRect(), sid, keys, String(sel).trim());
+});
+document.addEventListener("mousedown", e => { if (e.target.closest("#pop")) e.preventDefault(); else hidePop(); });   // ボタンを押しても選択が消えないようにする
 document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
+document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
 
 // 表示の切り替え
-function press(group, btn){ group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn)); }
-document.addEventListener("click", e => {
-  const sv = e.target.closest("[data-sideview]");
-  if (sv) { press(sv.parentElement, sv); $$("#pair>div").forEach(d => d.classList.toggle("on", d.dataset.side === sv.dataset.sideview)); }
-});
-$("#lang").addEventListener("change", e => { lang = e.target.value; hidePop(); renderFlow(); });
-$("#bi").addEventListener("change", e => { bi = e.target.checked; hidePop(); renderFlow(); });
+const render = () => view === "pair" ? renderPair() : renderFlow();
+$("#lang").addEventListener("change", e => { lang = prefs.lang = e.target.value; hidePop(); render(); savePrefs(); });
+$("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.target.checked; else bi = prefs.bi = e.target.checked; hidePop(); render(); savePrefs(); });
 function setView(v){
-  $("#view").value = v; hidePop();
-  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
-  $("#langbox").hidden = v === "pair"; $(".pagetabs").hidden = v !== "pair";
-  if (v === "flow") renderFlow();
+  view = prefs.view = v; hidePop();
+  $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow"; $("#tocp").hidden = v !== "flow";
+  render(); savePrefs();
 }
-$("#view").addEventListener("change", e => setView(e.target.value));
+document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
+
+// 横のパネル：右端の線をドラッグで幅を変える。細くしすぎるとしまう。見出しの右端の印でも開け閉めできる
+const PANELS = {mini:{el:"#mini", def:264, min:180, max:480, name:"ライブラリ"}, toc:{el:"#tocp", def:200, min:130, max:400, name:"目次"}, side:{el:"#sidep", def:230, min:170, max:420, name:"ライブラリ"}};
+function applyPanels(){
+  for (const k in PANELS) { const P = PANELS[k], el = $(P.el), open = !!prefs[k], b = el.querySelector(".pfold");
+    el.classList.toggle("shut", !open); el.style.setProperty("--pw", prefs[k + "w"] + "px");
+    b.setAttribute("aria-expanded", open); b.title = P.name + (open ? "をしまう" : "を開く"); b.setAttribute("aria-label", b.title); el.title = open ? "" : b.title; }
+}
+document.addEventListener("click", e => { const shut = e.target.closest(".panel.shut"), b = e.target.closest("[data-fold]") || (shut && !e.target.closest(".pline") && shut.querySelector("[data-fold]")); if (b) { prefs[b.dataset.fold] = !prefs[b.dataset.fold]; applyPanels(); savePrefs(); } });
+$$(".pline").forEach(line => {
+  const k = line.dataset.line, P = PANELS[k], el = $(P.el);
+  line.addEventListener("pointerdown", e => {
+    e.preventDefault(); line.setPointerCapture(e.pointerId); line.classList.add("drag"); document.body.classList.add("resizing");
+    const left = el.getBoundingClientRect().left, was = prefs[k + "w"];
+    // しまうところまで押したら、幅は元のまま覚えておく（次に開くと元の幅に戻る）
+    const mv = ev => { const x = ev.clientX - left; prefs[k] = x >= P.min - 70; prefs[k + "w"] = prefs[k] ? clamp(x, P.min, P.max) : was; applyPanels(); };
+    line.addEventListener("pointermove", mv);
+    line.addEventListener("pointerup", () => { line.removeEventListener("pointermove", mv); line.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); }, {once:true});
+  });
+  line.addEventListener("dblclick", () => { prefs[k] = true; prefs[k + "w"] = P.def; applyPanels(); savePrefs(); });
+});
+
+// 対訳はいつも画面いっぱい。左右の割合は真ん中の境目をドラッグ、全体の大きさは「A」のボタン（または Ctrl＋ホイール、ピンチ）
+function applySize(){
+  const f = $("#flow").style, q = $("#pair").style;
+  f.setProperty("--w", prefs.w + "px"); f.setProperty("--split", prefs.split + "%"); f.setProperty("--fs", prefs.fs);
+  q.setProperty("--pw", prefs.pw + "px"); q.setProperty("--split", prefs.psplit + "%"); q.setProperty("--pz", prefs.pz);
+}
+const clamp = (v, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v)));
+function drag(grip, e, move){
+  e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add("drag"); document.body.classList.add("resizing");
+  const mv = ev => { move(ev); applySize(); };
+  grip.addEventListener("pointermove", mv);
+  grip.addEventListener("pointerup", () => { grip.removeEventListener("pointermove", mv); grip.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); }, {once:true});
+}
+function bindGrips(stage, wKey, wDef, splitKey){
+  const mid = stage.querySelector(".grip.mid");
+  mid.addEventListener("pointerdown", e => { const box = stage.getBoundingClientRect();
+    drag(mid, e, ev => { const v = (ev.clientX - box.left) / box.width * 100; prefs[splitKey] = Math.abs(v - 50) < 1.2 ? 50 : Math.round(Math.min(70, Math.max(30, v)) * 10) / 10; }); });
+  mid.addEventListener("dblclick", () => { prefs[splitKey] = 50; applySize(); savePrefs(); });
+  [...stage.querySelectorAll(".grip.edge")].forEach(g => {   // 1本のとき：紙のどちらの端でも、中央に置いたまま幅が変わる
+    g.addEventListener("pointerdown", e => { const start = stage.getBoundingClientRect().width, x0 = e.clientX, dir = +g.dataset.dir;
+      drag(g, e, ev => { prefs[wKey] = clamp(start + (ev.clientX - x0) * 2 * dir, 420, 1400); }); });
+    g.addEventListener("dblclick", () => { prefs[wKey] = wDef; applySize(); savePrefs(); });
+  });
+}
+bindGrips($("#stage"), "w", 680, "split");
+bindGrips($("#pstage"), "pw", 640, "psplit");
+
+// 大きさ：HTMLは文字の大きさ、PDFは紙の大きさ。左右の割合は変えない
+function zoom(d){
+  const r = v => Math.round(v * 10) / 10;
+  if (view === "flow") prefs.fs = r(Math.min(1.6, Math.max(0.7, prefs.fs + d * 0.1)));
+  else if (both()) prefs.pz = r(Math.min(2, Math.max(0.5, prefs.pz + d * 0.1)));
+  else prefs.pw = clamp(prefs.pw + d * 80, 420, 1400);
+  applySize(); savePrefs();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-size]"); if (b) zoom(+b.dataset.size); });
+let wheelAcc = 0;
+$(".readmain").addEventListener("wheel", e => {
+  if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); wheelAcc += e.deltaY;
+  if (Math.abs(wheelAcc) >= 30) { zoom(wheelAcc < 0 ? 1 : -1); wheelAcc = 0; }
+}, {passive:false});
+
+// 読む画面の左のライブラリ
+function renderMini(){
+  const q = $("#miniq").value.trim().toLowerCase();
+  $("#minilist").innerHTML = LIBRARY.filter(p => !q || [p.t,p.e,p.a,p.folder,...p.tags].join(" ").toLowerCase().includes(q))
+    .sort((a,b) => b.star - a.star)
+    .map(p => `<li><button data-open class="${p.t === PAPER.title_ja ? "cur" : ""}"><b>${p.t}</b><small>${p.star ? "<i>★</i> " : ""}${p.a}、${p.y}年${p.when ? "・" + p.when : ""}</small></button></li>`).join("");
+}
+$("#miniq").addEventListener("input", renderMini);
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
-// ライブラリ
-let filter = {kind:"all", val:""};
-const count = (k,v) => LIBRARY.filter(p => k === "proj" ? p.proj === v : p.tags.includes(v)).length;
-function renderLib(){
-  const projs = [...new Set(LIBRARY.map(p=>p.proj))], tags = [...new Set(LIBRARY.flatMap(p=>p.tags))];
-  const b = (k,v,label,c) => `<button data-f="${k}" data-v="${v}" aria-pressed="${filter.kind===k && filter.val===v}">${label}<span>${c}</span></button>`;
-  $("#f-all").innerHTML = b("all","","すべての論文",LIBRARY.length);
-  $("#f-proj").innerHTML = projs.map(v => b("proj",v,v,count("proj",v))).join("");
-  $("#f-tag").innerHTML = tags.map(v => b("tag",v,v,count("tag",v))).join("");
-  const q = $("#q").value.trim().toLowerCase();
-  const list = LIBRARY.filter(p => (filter.kind==="all" || (filter.kind==="proj" ? p.proj===filter.val : p.tags.includes(filter.val)))
-    && (!q || [p.t,p.e,p.a,p.proj,...p.tags].join(" ").toLowerCase().includes(q)));
-  $("#rows").innerHTML = list.length ? list.map(p => `<li><button data-open>
-    <span class="t">${p.t}</span><span class="e">${p.e}</span>
-    <span class="m">${p.a}、${p.y}年 <span class="tag">${p.proj}</span>${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</span>
-    <span class="p">${p.prog===0?"未読":p.prog===100?"読了":p.prog+"%"}<i><b style="width:${p.prog}%"></b></i></span></button></li>`).join("")
-    : `<li class="empty">当てはまる論文がありません。言葉を変えるか、絞り込みを外してください。</li>`;
+// ライブラリ。フォルダ＝自分で作る置き場所（階層あり、1本は1か所、勝手に変わらない）。
+// プロジェクト＝説明文に合う論文の集まり（候補を出し、自分が確定する。論文の場所は動かさない）。タグは探して選ぶ
+const store = (() => { try { return JSON.parse(localStorage.getItem("pt-lib-2") || "{}"); } catch (e) { return {}; } })();
+let folders = store.folders || ["ハエの作業記憶","PT","PT/PDF解析","修論"];
+let projects = store.projects || [
+  {name:"ドーパミンと記憶の更新", desc:"ドーパミンが作業記憶の更新をどう制御するか。計算モデルも含む。", auto:false, yes:[0], no:[]},
+  {name:"PTの技術調査", desc:"PDF解析と機械翻訳。レイアウトを保った翻訳に使える手法とベンチマーク。", auto:false, yes:[2], no:[]}];
+LIBRARY.forEach((p,i) => { p.i = i; p.star = store.star ? !!store.star[i] : i === 0; if (store.folder) p.folder = store.folder[i] || ""; });
+const saveLib = () => { try { localStorage.setItem("pt-lib-2", JSON.stringify({folders, projects, star:LIBRARY.map(p => p.star), folder:LIBRARY.map(p => p.folder)})); } catch (e) {} };
+let filter = {kind:"all", val:"", tags:[]}, naming = null, draft = null;
+const STAR = `<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
+const leaf = f => f.split("/").pop(), depth = f => f.split("/").length - 1;
+const inFolder = (p, f) => p.folder === f || p.folder.startsWith(f + "/");
+const proj = name => projects.find(x => x.name === name);
+// 説明文と論文の近さ（ダミー）：説明に出てくるタグや言葉が、論文のタグか題名にあるか
+function why(p, pj){
+  const t = p.tags.find(t => pj.desc.includes(t)); if (t) return t;
+  return (pj.desc.match(/[゠-ヿー]{3,}|[一-鿿]{2,}/g) || []).find(w => p.t.includes(w));
 }
-document.addEventListener("click", e => { const f = e.target.closest("[data-f]"); if (f) { filter = {kind:f.dataset.f, val:f.dataset.v}; renderLib(); } });
+function candidates(pj){
+  const c = LIBRARY.filter(p => !pj.yes.includes(p.i) && !pj.no.includes(p.i) && why(p, pj));
+  if (pj.auto && c.length) { c.forEach(p => pj.yes.push(p.i)); saveLib(); return []; }
+  return c;
+}
+const inKind = p => filter.kind === "all" || (filter.kind === "recent" ? !!p.when : filter.kind === "star" ? p.star : filter.kind === "project" ? proj(filter.val).yes.includes(p.i) : inFolder(p, filter.val));
+const esc = v => v.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderLib(){
+  const b = (k,v,label,c) => `<button data-f="${k}" data-v="${v}" aria-pressed="${filter.kind===k && filter.val===v}">${label}<span>${c}</span></button>`;
+  const nameBox = `<input id="foldername" placeholder="フォルダの名前" aria-label="フォルダの名前">`;
+  $("#f-top").innerHTML = b("all","","すべての論文",LIBRARY.length) + b("recent","","最近読んだ",LIBRARY.filter(p=>p.when).length) + b("star","","スター付き",LIBRARY.filter(p=>p.star).length);
+  $("#f-folder").innerHTML = [...folders].sort().map(f => `<div class="fr" style="padding-left:${depth(f)*14}px">${b("folder",f,leaf(f),LIBRARY.filter(p=>inFolder(p,f)).length)}<button class="sub" data-sub="${f}" title="この中にフォルダを作る" aria-label="${leaf(f)}の中にフォルダを作る">＋</button></div>${naming === f ? `<div style="padding-left:${(depth(f)+1)*14}px">${nameBox}</div>` : ""}`).join("") + (naming === "" ? nameBox : "");
+  $("#f-project").innerHTML = projects.map(pj => { const c = candidates(pj).length; return b("project",pj.name,pj.name,(c ? `<i title="候補が${c}本あります">候補${c}</i>` : "") + pj.yes.length); }).join("");
+  if (naming !== null) $("#foldername").focus();
+  const NP = filter.kind === "newproject", pj = filter.kind === "project" ? proj(filter.val) : null;
+  const title = NP ? "プロジェクトを作る" : {all:"すべての論文", recent:"最近読んだ", star:"スター付き", folder:filter.val.split("/").join(" › ")}[filter.kind] || filter.val;
+  const q = $("#q").value.trim().toLowerCase();
+  const list = NP ? [] : LIBRARY.filter(p => inKind(p) && filter.tags.every(t => p.tags.includes(t))
+    && (!q || [p.t,p.e,p.a,p.folder,...p.tags].join(" ").toLowerCase().includes(q)));
+  $("#libtitle").innerHTML = NP ? title : `${title}<span>${list.length}本</span>`;
+  $(".mainhead").hidden = NP; $("#rows").hidden = NP;
+  $("#tagbtn").innerHTML = filter.tags.length ? `タグ <b>${filter.tags.length}</b>` : "タグ";
+  $("#chips").hidden = NP || !filter.tags.length;
+  $("#chips").innerHTML = filter.tags.map(t => `<button data-untag="${t}" title="このタグを外す">${t} ×</button>`).join("") + `<button class="clr" data-untag="*">すべて外す</button>`;
+  // プロジェクトの説明と候補、フォルダからプロジェクトを作る入口
+  let panel = "";
+  if (NP) panel = `<div class="pj"><label for="npname">名前</label><input type="text" id="npname" value="${esc(draft.name)}">
+    <label for="npdesc">何についてのプロジェクトか。この説明に近い論文が、候補として集まります</label><textarea id="npdesc" rows="3" placeholder="例：ドーパミンが作業記憶の更新をどう制御するか">${esc(draft.desc)}</textarea>
+    <div class="acts"><button class="btn small" id="npmake">プロジェクトを作る</button><button class="btn small ghost" id="npcancel">やめる</button></div></div>`;
+  else if (pj) { const c = candidates(pj);
+    panel = `<div class="pj"><label for="pjdesc">このプロジェクトの説明。近い論文が候補として集まります</label><textarea id="pjdesc" rows="2">${esc(pj.desc)}</textarea>
+      <label class="chk"><input type="checkbox" id="pjauto" ${pj.auto ? "checked" : ""}> 候補を確認せずに入れる</label></div>`
+      + (c.length ? `<h2 class="subh">候補<span>${c.length}本</span></h2><ul class="rows cand">${c.map(p => `<li><div><span class="t">${p.t}</span><span class="e">${p.e}</span><span class="why">説明の「${why(p,pj)}」に近い</span></div>
+        <div class="acts"><button class="btn small" data-yes="${p.i}">入れる</button><button class="btn small ghost" data-no="${p.i}">違う</button></div></li>`).join("")}</ul>` : "")
+      + `<h2 class="subh">入っている論文</h2>`; }
+  else if (filter.kind === "folder") panel = `<button class="btn small ghost f2p" id="f2p">このフォルダを元にプロジェクトを作る</button>`;
+  $("#pjpanel").innerHTML = panel;
+  $("#rows").innerHTML = list.length ? list.map(p => `<li class="row" draggable="true" data-i="${p.i}">
+    <button class="star" data-star="${p.i}" aria-pressed="${p.star}" aria-label="スター" title="${p.star ? "スターを外す" : "スターを付ける"}">${STAR}</button>
+    <div><button class="open" data-open><span class="t">${p.t}</span><span class="e">${p.e}</span></button>
+      <div class="m">${p.a}、${p.y}年${p.folder ? `<button class="fold" data-f="folder" data-v="${p.folder}" title="フォルダ：${p.folder.split("/").join(" › ")}">${leaf(p.folder)}</button>` : ""}${projects.filter(x => x.yes.includes(p.i)).map(x => `<button class="proj" data-f="project" data-v="${x.name}" title="プロジェクト">${x.name}</button>`).join("")}${p.tags.map(t=>`<button data-tag="${t}">${t}</button>`).join("")}</div></div>
+    <span class="p">${p.prog===0?"未読":p.prog===100?"読了":p.prog+"%"}${p.when ? "・" + p.when : ""}<i><b style="width:${p.prog}%"></b></i></span>
+    <button class="more" data-more="${p.i}" aria-label="フォルダとプロジェクト" title="フォルダとプロジェクト">⋯</button></li>`).join("")
+    : `<li class="empty">${q || filter.tags.length ? "当てはまる論文がありません。言葉を変えるか、絞り込みを外してください。" : filter.kind === "folder" ? "このフォルダはまだ空です。論文をここへドラッグするか、論文の「⋯」から入れてください。" : filter.kind === "project" ? "まだ入っている論文がありません。候補から入れるか、論文の「⋯」から入れてください。" : filter.kind === "star" ? "スターを付けた論文がここに並びます。" : "当てはまる論文がありません。"}</li>`;
+}
+function renderTags(){   // よく使う順。数が増えても、探して選べる
+  const q = $("#tagq").value.trim().toLowerCase(), n = {};
+  LIBRARY.forEach(p => p.tags.forEach(t => n[t] = (n[t] || 0) + 1));
+  const all = Object.keys(n).filter(t => !q || t.toLowerCase().includes(q)).sort((a,b) => n[b] - n[a] || a.localeCompare(b, "ja"));
+  $("#taglist").innerHTML = all.length ? all.map(t => `<button role="menuitemcheckbox" data-picktag="${t}" aria-checked="${filter.tags.includes(t)}">${t}<span>${n[t]}</span></button>`).join("") : `<div class="none">当てはまるタグがありません。</div>`;
+}
+function toggleTag(t){ filter.tags = filter.tags.includes(t) ? filter.tags.filter(x => x !== t) : [...filter.tags, t]; renderLib(); renderTags(); }
+function setFolder(i, name){ LIBRARY[i].folder = name; saveLib(); renderLib(); toast(name ? `「${leaf(name)}」に入れました` : "フォルダから出しました"); }
+// プロジェクトに入れる・外す。外したものは覚えておき、候補に二度と出さない
+function setProject(i, pj, on){ pj.yes = pj.yes.filter(x => x !== i); pj.no = pj.no.filter(x => x !== i); (on ? pj.yes : pj.no).push(i); saveLib(); renderLib(); }
+function closeMenus(){ $$(".li-more").forEach(m => m.remove()); $("#tagmenu").hidden = true; $("#tagbtn").setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", e => {
+  const t = e.target, hit = sel => t.closest(sel);
+  if (hit("#tagbtn")) { const open = $("#tagmenu").hidden; closeMenus(); $("#tagmenu").hidden = !open; $("#tagbtn").setAttribute("aria-expanded", open); if (open) { $("#tagq").value = ""; renderTags(); $("#tagq").focus(); } return; }
+  if (hit("[data-picktag]")) return toggleTag(hit("[data-picktag]").dataset.picktag);
+  if (hit("#tagmenu")) return;
+  if (hit("[data-more]")) { const li = hit("li.row"), had = li.querySelector(".li-more"), i = +hit("[data-more]").dataset.more; closeMenus(); if (had) return;
+    li.insertAdjacentHTML("beforeend", `<div class="menu li-more" role="menu"><h3>フォルダ（1つ）</h3>${[...folders].sort().map(f => `<button role="menuitemradio" data-put="${i}" data-v="${f}" aria-checked="${LIBRARY[i].folder===f}" style="padding-left:${8+depth(f)*14}px">${leaf(f)}</button>`).join("")}<button role="menuitemradio" data-put="${i}" data-v="" aria-checked="${!LIBRARY[i].folder}">フォルダに入れない</button>
+      <h3>プロジェクト（いくつでも）</h3>${projects.map(x => `<button role="menuitemcheckbox" data-pput="${i}" data-v="${x.name}" aria-checked="${x.yes.includes(i)}">${x.name}</button>`).join("")}</div>`); return; }
+  if (hit("[data-put]")) { const b = hit("[data-put]"); closeMenus(); return setFolder(+b.dataset.put, b.dataset.v); }
+  if (hit("[data-pput]")) { const b = hit("[data-pput]"), pj = proj(b.dataset.v), i = +b.dataset.pput, on = !pj.yes.includes(i); closeMenus(); setProject(i, pj, on); return toast(on ? `「${pj.name}」に入れました` : `「${pj.name}」から外しました`); }
+  closeMenus();
+  if (hit("[data-yes]")) return setProject(+hit("[data-yes]").dataset.yes, proj(filter.val), true);
+  if (hit("[data-no]")) { setProject(+hit("[data-no]").dataset.no, proj(filter.val), false); return toast("この論文は、このプロジェクトの候補にもう出しません"); }
+  if (hit("[data-star]")) { const p = LIBRARY[+hit("[data-star]").dataset.star]; p.star = !p.star; saveLib(); renderLib(); renderMini(); return; }
+  if (hit("[data-tag]")) { const v = hit("[data-tag]").dataset.tag; if (!filter.tags.includes(v)) toggleTag(v); return; }
+  if (hit("[data-untag]")) { const v = hit("[data-untag]").dataset.untag; filter.tags = v === "*" ? [] : filter.tags.filter(x => x !== v); return renderLib(); }
+  if (hit("#newfolder")) { naming = ""; return renderLib(); }
+  if (hit("[data-sub]")) { naming = hit("[data-sub]").dataset.sub; return renderLib(); }
+  if (hit("#newproject")) { draft = {name:"", desc:"", yes:[], back:{...filter}}; filter.kind = "newproject"; renderLib(); return $("#npname").focus(); }
+  if (hit("#f2p")) { const ps = LIBRARY.filter(p => inFolder(p, filter.val)), n = {}; ps.forEach(p => p.tags.forEach(t => n[t] = (n[t]||0)+1));
+    const top = Object.keys(n).sort((a,b) => n[b]-n[a]).slice(0,3);
+    draft = {name:leaf(filter.val), desc: top.length ? top.join("、") + " に関する論文。" : "", yes:ps.map(p => p.i), back:{...filter}}; filter.kind = "newproject"; renderLib(); return $("#npdesc").focus(); }
+  if (hit("#npcancel")) { Object.assign(filter, draft.back); draft = null; return renderLib(); }
+  if (hit("#npmake")) { let name = $("#npname").value.trim(); const desc = $("#npdesc").value.trim(); if (!name) return $("#npname").focus();
+    while (proj(name)) name += "（2）";
+    projects.push({name, desc, auto:false, yes:draft.yes, no:[]}); draft = null; filter.kind = "project"; filter.val = name; saveLib(); return renderLib(); }
+  const f = hit("[data-f]"); if (f) { filter.kind = f.dataset.f; filter.val = f.dataset.v; renderLib(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "pjdesc") { proj(filter.val).desc = e.target.value.trim(); saveLib(); renderLib(); }
+  if (e.target.id === "pjauto") { proj(filter.val).auto = e.target.checked; saveLib(); renderLib(); if (e.target.checked) toast("これからは、近い論文が自動で入ります"); }
+});
+$("#tagq").addEventListener("input", renderTags);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeMenus(); if (naming !== null) { naming = null; renderLib(); } }
+  if (e.key === "Enter" && e.target.id === "foldername") { const v = e.target.value.trim().replace(/\//g, "／"), path = naming ? naming + "/" + v : v; naming = null;
+    if (v && !folders.includes(path)) { folders.push(path); filter.kind = "folder"; filter.val = path; saveLib(); } renderLib(); }
+});
+document.addEventListener("focusout", e => { if (e.target.id === "foldername" && naming !== null) { naming = null; setTimeout(renderLib); } });
+// 論文をフォルダやプロジェクトへドラッグして入れる
+let dragI = null;
+const dropSel = '.side [data-f="folder"],.side [data-f="project"]';
+document.addEventListener("dragstart", e => { const li = e.target.closest && e.target.closest("li.row"); if (!li) return; dragI = +li.dataset.i; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", LIBRARY[dragI].t); });
+document.addEventListener("dragend", () => { dragI = null; $$(".dragging,.over").forEach(x => x.classList.remove("dragging","over")); });
+document.addEventListener("dragover", e => { const b = dragI !== null && e.target.closest(dropSel); $$(".side .over").forEach(x => x !== b && x.classList.remove("over")); if (b) { e.preventDefault(); b.classList.add("over"); } });
+document.addEventListener("drop", e => { const b = dragI !== null && e.target.closest(dropSel); if (!b) return; e.preventDefault();
+  if (b.dataset.f === "folder") setFolder(dragI, b.dataset.v); else { setProject(dragI, proj(b.dataset.v), true); toast(`「${b.dataset.v}」に入れました`); } });
 $("#q").addEventListener("input", renderLib);
 renderLib();
+applyPanels();
 go("home");
 </script>
 </body>
