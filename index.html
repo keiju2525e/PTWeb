@@ -63,8 +63,10 @@ button{cursor:pointer}
 .seg button{background:none;border:0;padding:6px 12px;font-size:13px;color:var(--quiet)}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.s{cursor:pointer;border-radius:2px;transition:background .1s}
-.s.hot{background:var(--marker-soft)}
+.c{border-radius:2px;transition:background .1s}
+#art .c{cursor:pointer}
+.c.hot{background:var(--marker-soft)}
+.c.on{background:var(--marker)}
 
 .pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--quiet)}
 .pick select{appearance:none;-webkit-appearance:none;height:34px;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:500;
@@ -75,6 +77,9 @@ button{cursor:pointer}
 .check:has(input:disabled){color:#aab1bd;cursor:default}
 .pop{position:absolute;z-index:40;max-width:320px;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.6;padding:8px 12px;border-radius:8px;box-shadow:0 6px 20px -6px rgba(28,35,48,.45)}
 .pop small{display:block;opacity:.65;font-size:11.5px;margin-bottom:2px}
+.pop button{display:block;margin-top:8px;padding:3px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:12px}
+.pop button:hover{background:rgba(255,255,255,.14)}
+.art .src[data-close]{cursor:pointer}
 
 /* PDFの2枚並び */
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
@@ -314,10 +319,28 @@ $("#urlform").addEventListener("submit", e => { e.preventDefault(); translate();
 $("#recent").innerHTML = LIBRARY.slice(0,3).map(p => `<li><button data-open><span>${p.t}</span><time>${p.when}</time></button></li>`).join("");
 document.addEventListener("click", e => { if (e.target.closest("[data-open]")) openPaper(); });
 
-// 文に通し番号を振り、両方の表示で同じ番号を使う
+// 文に通し番号を振る。各文は「意味のかたまり」に分けてあり、同じ番号のかたまりが原文と訳で対応する
+const CH = [
+ {en:[[1,"Working memory"],[2,"must be"],[3,"both stable and flexible."]], ja:[[1,"作業記憶は、"],[3,"安定していると同時に柔軟で"],[2,"なければならない。"]]},
+ {en:[[1,"How a small circuit decides"],[2,"when to overwrite"],[3,"stored information"],[4,"remains unclear."]], ja:[[1,"小さな回路が、"],[3,"蓄えた情報を"],[2,"いつ上書きするかを"],[1,"どう決めているのかは、"],[4,"まだ分かっていない。"]]},
+ {en:[[1,"Here we show that"],[2,"a single class of"],[3,"dopaminergic neurons"],[4,"gates updates"],[5,"in the fly mushroom body."]], ja:[[1,"本研究では、"],[2,"1種類の"],[3,"ドーパミン作動性ニューロンが、"],[5,"ハエのキノコ体における"],[4,"更新を制御している"],[1,"ことを示す。"]]},
+ {en:[[1,"Animals"],[2,"keep"],[3,"recent sensory information"],[2,"available"],[4,"for a few seconds"],[5,"to guide behavior."]], ja:[[1,"動物は、"],[5,"行動を導くために、"],[3,"直前の感覚情報を"],[4,"数秒のあいだ"],[2,"保持する。"]]},
+ {en:[[1,"This short-term store,"],[2,"often called"],[3,"working memory,"],[4,"has been studied"],[5,"mostly in primates and rodents."]], ja:[[3,"{term}"],[2,"と呼ばれることの多い"],[1,"この短期の貯蔵は、"],[5,"主に霊長類と齧歯類で"],[4,"研究されてきた。"]]},
+ {en:[[1,"The fly brain"],[2,"offers"],[3,"a compact circuit"],[4,"in which every neuron"],[5,"can be identified."]], ja:[[1,"ハエの脳は、"],[4,"すべてのニューロンを"],[5,"同定できる"],[3,"小さな回路を"],[2,"提供する。"]]},
+ {en:[[1,"We asked whether"],[2,"dopamine"],[3,"acts as a gate"],[4,"that permits"],[5,"new odors"],[6,"to replace old ones."]], ja:[[1,"私たちは、"],[2,"ドーパミンが、"],[5,"新しい匂いが"],[6,"古い匂いに置き換わることを"],[4,"許す"],[3,"門として働くのか"],[1,"を調べた。"]]},
+ {en:[[1,"Silencing these neurons"],[2,"made flies keep responding"],[3,"to the first odor"],[4,"even after"],[5,"a second odor was presented."]], ja:[[1,"これらのニューロンを抑制すると、"],[2,"ハエは"],[5,"2つ目の匂いが提示された"],[4,"後も、"],[3,"1つ目の匂いに"],[2,"反応し続けた。"]]},
+ {en:[[1,"Activating them"],[2,"had the opposite effect"],[3,"and erased"],[4,"the stored odor"],[5,"within one second."]], ja:[[1,"活性化すると"],[2,"逆の効果が生じ、"],[4,"蓄えられた匂いは"],[5,"1秒以内に"],[3,"消去された。"]]},
+ {en:[[1,"The update probability"],[2,"followed"],[3,"a simple threshold rule."]], ja:[[1,"更新の確率は、"],[3,"単純なしきい値の規則に"],[2,"従った。"]]},
+ {en:[[1,"Here d is the dopamine signal,"],[2,"g the gain,"],[3,"and θ the threshold."]], ja:[[1,"ここで d はドーパミン信号、"],[2,"g は利得、"],[3,"θ はしきい値である。"]]},
+ {en:[[1,"The same rule"],[2,"explained behavior"],[3,"across three odor pairs."]], ja:[[1,"同じ規則で、"],[3,"3組の匂いの組み合わせにわたる"],[2,"行動を説明できた。"]]},
+ {en:[[1,"Our results suggest that"],[2,"gating, rather than storage,"],[3,"is the role of dopamine"],[4,"in this circuit."]], ja:[[1,"私たちの結果は、"],[4,"この回路における"],[3,"ドーパミンの役割が、"],[2,"貯蔵ではなく門の開閉である"],[1,"ことを示唆する。"]]},
+ {en:[[1,"A similar division of labor"],[2,"has been proposed"],[3,"for the mammalian prefrontal cortex."]], ja:[[1,"同様の分業は、"],[3,"哺乳類の前頭前野についても"],[2,"提案されている。"]]},
+ {en:[[1,"Whether the threshold itself"],[2,"is learned"],[3,"is an open question."]], ja:[[1,"しきい値そのものが"],[2,"学習されるのかは、"],[3,"未解決の問いである。"]]}
+];
 let n = 0;
-PAPER.sections.forEach(sec => { sec.s.forEach(p => p.id = n++); (sec.s2||[]).forEach(p => p.id = n++); });
-const span = (p, lang) => `<span class="s" data-s="${p.id}">${(lang === "ja" ? p[1] : p[0]).replace("{term}", lang === "ja" ? "作業記憶" : "")}</span>`;
+PAPER.sections.forEach(sec => [...sec.s, ...(sec.s2||[])].forEach(p => { p.id = n; p[0] = CH[n].en.map(c=>c[1]).join(" "); p[1] = CH[n].ja.map(c=>c[1]).join(""); n++; }));
+const span = (p, lang, rich) => `<span class="s" data-s="${p.id}">` + CH[p.id][lang].map(([k,t]) =>
+  `<span class="c" data-k="${k}">${t === "{term}" ? (rich ? TERM : "作業記憶") : t}</span>`).join(lang === "en" ? " " : "") + `</span>`;
 
 // PDFを並べる
 function sheet(lang, secs, first){
@@ -339,61 +362,66 @@ const T = t => t.replace("{term}", "作業記憶");
 function renderFlow(){
   const O = lang === "orig";
   const para = list => O ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`
-    : `<p>${list.map(p=>span(p,"ja")).join("")}</p>` + (bi ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>` : "");
+    : `<p>${list.map(p=>span(p,"ja",true)).join("")}</p>` + (bi ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>` : "");
   $("#art").innerHTML = `<h1>${O?PAPER.title_en:PAPER.title_ja}</h1><p class="au">${PAPER.authors}</p>`
     + S.map((sec,i) => `<h2 id="sec${i}">${O?sec.h_en:sec.h_ja}</h2>${para(sec.s)}`
       + (sec.fig ? `<figure><div></div><figcaption>${O?sec.fig[0]:sec.fig[1]}</figcaption></figure>` : "")
       + (sec.eq ? `<button class="eq" data-tex="P(\\mathrm{update}) = \\sigma(g \\cdot d - \\theta)" title="押すとTeXをコピー">${sec.eq}</button>` : "")
       + (sec.s2 ? para(sec.s2) : "")).join("");
-  if (!O) $("#art").innerHTML = $("#art").innerHTML.replace("作業記憶と呼ばれる", TERM + "と呼ばれる");
-  $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
+    $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
   $("#bi").disabled = O; $("#bi").checked = bi && !O;
 }
 const byId = id => { for (const sec of S) for (const p of [...sec.s, ...(sec.s2||[])]) if (p.id == id) return p; };
 
-// 文の上に乗ると、原文と訳の同じ文が光る
-document.addEventListener("mouseover", e => { const s = e.target.closest(".s"); $$(".s.hot").forEach(x => x.classList.remove("hot")); if (s) $$(`[data-s="${s.dataset.s}"]`).forEach(x => x.classList.add("hot")); });
+// かたまりの上に乗ると、原文と訳の対応するかたまりが光る
+const mates = c => $$(`.s[data-s="${c.closest(".s").dataset.s}"] .c[data-k="${c.dataset.k}"]`);
+document.addEventListener("mouseover", e => { const c = e.target.closest(".c"); $$(".c.hot").forEach(x => x.classList.remove("hot")); if (c) mates(c).forEach(x => x.classList.add("hot")); });
 
-// 文を押すと、その文だけもう一方の言語が開く。もう一度押すと閉じる
-document.addEventListener("click", e => {
-  if (e.target.closest(".term")) return;
-  const s = e.target.closest("#art .s"); if (!s || bi) return;
-  clearTimeout(tapTimer);
-  tapTimer = setTimeout(() => {                          // 語を選ぶ操作（ダブルクリックやドラッグ）と区別するため、少し待つ
-    if (String(getSelection()).trim() || !s.isConnected) return;
-    const next = s.nextElementSibling;
-    if (next && next.classList.contains("src")) { next.remove(); return; }
-    const p = byId(s.dataset.s), O = lang === "orig";
-    s.insertAdjacentHTML("afterend", `<span class="src${O?" j":""}">${O ? T(p[1]) : p[0]}</span>`);
-  }, 230);
-});
-let tapTimer;
-document.addEventListener("dblclick", () => clearTimeout(tapTimer));
-document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
-
-// 語や句を選ぶと、その部分だけの訳が出る
-const WORDS = [["working memory","作業記憶"],["animals","動物"],["keep","保持する"],["recent","直前の"],["guide","導く"],["seconds","秒"],["store","貯蔵"],["compact","小さな"],["identified","同定される"],["replace","置き換える"],["erased","消去した"],["rule","規則"],["results","結果"],["role","役割"],["question","問い"],["dopaminergic neurons","ドーパミン作動性ニューロン"],["dopamine","ドーパミン"],["mushroom body","キノコ体"],["neurons","ニューロン"],["neuron","ニューロン"],["circuit","回路"],["odors","匂い"],["odor","匂い"],["threshold","しきい値"],["gain","利得"],["gate","門"],["gates","制御する"],["gating","門の開閉"],["updates","更新"],["update","更新"],["overwrite","上書きする"],["stable","安定した"],["flexible","柔軟な"],["behavior","行動"],["primates","霊長類"],["rodents","齧歯類"],["prefrontal cortex","前頭前野"],["silencing","抑制"],["activating","活性化"],["storage","貯蔵"],["delay period","遅延期間"],["probability","確率"],["flies","ハエ"],["fly","ハエ"],["brain","脳"],["sensory information","感覚情報"],["learned","学習される"]];
-function lookup(text){   // [見出しにする語, 訳] を返す
-  const raw = text.trim(), t = raw.toLowerCase(), en = /[a-z]/.test(t);
-  const hit = WORDS.find(w => w[0] === t || w[1] === raw)
-    || WORDS.find(w => en ? (t.includes(w[0]) || (t.length > 3 && w[0].includes(t))) : (raw.includes(w[1]) || (raw.length > 1 && w[1].includes(raw))));
-  return hit ? (en ? [hit[0], hit[1]] : [hit[1], hit[0]]) : null;
-}
-function hidePop(){ $("#pop").hidden = true; }
-document.addEventListener("mouseup", e => {
-  if (e.target.closest("#pop")) return;
-  const sel = getSelection(), text = String(sel).trim();
-  if (!text || text.length > 80 || !sel.rangeCount || !e.target.closest("#art")) return hidePop();
-  const node = sel.anchorNode.parentElement.closest(".s"); if (!node) return hidePop();
-  const p = byId(node.dataset.s), hit = lookup(text), fromEn = /[a-zA-Z]/.test(text);
-  const out = hit ? hit[1] : (fromEn ? T(p[1]) : p[0]);
-  const pop = $("#pop"), r = sel.getRangeAt(0).getBoundingClientRect();
-  pop.innerHTML = `<small>${hit ? hit[0] : "この文の訳"}</small>${out}`; pop.hidden = false;
+// 押すたびに範囲が広がる。1回目はその語句の訳、同じ場所をもう1回で文全体。文全体はもう一度押すと閉じる
+const other = () => lang === "orig" ? "ja" : "en";
+const textOf = (sid, keys, l) => CH[sid][l].filter(c => keys.includes(c[0])).map(c => T(c[1])).join(l === "en" ? " " : "");
+let openChunk = null;
+function hidePop(){ $("#pop").hidden = true; $$(".c.on").forEach(x => x.classList.remove("on")); openChunk = null; }
+function showPop(anchor, sid, keys, key){
+  hidePop();
+  const here = other() === "en" ? "ja" : "en", pop = $("#pop");
+  pop.innerHTML = `<small>${textOf(sid, keys, here)}</small><div>${textOf(sid, keys, other())}</div><button data-whole="${sid}">文全体</button>`;
+  pop.hidden = false;
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
   pop.style.left = Math.max(12, Math.min(scrollX + r.left, scrollX + innerWidth - pop.offsetWidth - 12)) + "px";
   pop.style.top = (scrollY + r.bottom + 8) + "px";
+  $$(`#art .s[data-s="${sid}"] .c`).filter(c => keys.includes(+c.dataset.k)).forEach(c => c.classList.add("on"));
+  openChunk = key;
+}
+function toggleSentence(sid){
+  const all = $$(`#art .s[data-s="${sid}"]`), s = all[0], next = s.nextElementSibling;
+  hidePop();
+  if (next && next.classList.contains("src")) { next.remove(); return; }
+  const p = byId(sid), O = lang === "orig";
+  s.insertAdjacentHTML("afterend", `<span class="src${O?" j":""}" data-close title="押すと閉じる">${O ? T(p[1]) : p[0]}</span>`);
+}
+document.addEventListener("click", e => {
+  const whole = e.target.closest("[data-whole]"); if (whole) return toggleSentence(whole.dataset.whole);
+  const close = e.target.closest("[data-close]"); if (close) return close.remove();
+  const c = e.target.closest("#art .c"); if (!c || bi) return;
+  if (e.detail > 1) getSelection().removeAllRanges();            // ダブルクリックで語が選択されるのを打ち消す
+  else if (String(getSelection()).trim()) return;                // ドラッグで選んだときは下の処理に任せる
+  const sid = c.closest(".s").dataset.s, key = sid + ":" + c.dataset.k;
+  if (openChunk === key) return toggleSentence(sid);
+  showPop(c, sid, [+c.dataset.k], key);
 });
-document.addEventListener("mousedown", e => { if (!e.target.closest("#pop")) hidePop(); });
+// ドラッグで選んだ範囲は、かかっている語句だけを訳す（文全体にはしない）
+document.addEventListener("mouseup", e => {
+  if (e.detail > 1 || bi || e.target.closest("#pop")) return;
+  const sel = getSelection(); if (!String(sel).trim() || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0), touches = c => { const r = document.createRange(); r.selectNodeContents(c); return range.compareBoundaryPoints(Range.END_TO_START, r) < 0 && range.compareBoundaryPoints(Range.START_TO_END, r) > 0; },
+    hit = $$("#art .c").filter(touches); if (!hit.length) return;
+  const sid = hit[0].closest(".s").dataset.s, keys = [...new Set(hit.filter(c => c.closest(".s").dataset.s === sid).map(c => +c.dataset.k))];
+  showPop(range.getBoundingClientRect(), sid, keys, null);
+});
+document.addEventListener("mousedown", e => { if (!e.target.closest("#pop") && !e.target.closest("#art .c")) hidePop(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
+document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
 
 // 表示の切り替え
 function press(group, btn){ group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn)); }
