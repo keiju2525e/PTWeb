@@ -107,11 +107,19 @@ button{cursor:pointer}
 /* 横のパネル（読む画面のライブラリと目次、ライブラリ画面の左）。右端の線をドラッグで幅を変え、細くしすぎるとしまう。しまう印は見出しの右端 */
 .panel{--pw:220px;position:sticky;top:104px;z-index:5;flex:none;width:var(--pw);height:calc(100vh - 104px);display:flex;flex-direction:column;background:var(--paper);font-size:13px}
 .panel.shut{width:40px}
-.phead{flex:none;display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 9px 0 14px;color:var(--quiet);font-weight:500;white-space:nowrap;overflow:hidden}
+.phead{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 9px 0 14px;color:var(--quiet);font-weight:500;white-space:nowrap;overflow:hidden}
+.pico{flex:none}
+.plabel{flex:1;min-width:0}
 .pfold{flex:none;width:26px;height:26px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:var(--quiet)}
 .pfold:hover{background:var(--desk);color:var(--ink)}
-.panel.shut .phead{padding:0 7px}
-.panel.shut .plabel,.panel.shut .pbody{display:none}
+/* しまっているとき：アイコンだけを残して、何のパネルか分かるようにする（文字に頼らないので、どの言語でも同じ）。名前は乗せると出る。帯のどこを押しても開く */
+.panel.shut{cursor:pointer}
+.panel.shut:hover{background:#fafbfc}
+.panel.shut .phead{flex-direction:column;justify-content:flex-start;gap:6px;height:auto;padding:11px 7px 0 0;overflow:visible}
+.panel.shut .plabel{display:none}
+.panel.shut .pico{width:18px;height:18px}
+.panel.shut:hover .phead{color:var(--ink)}
+.panel.shut .pbody{display:none}
 .panel.shut .pfold svg{transform:rotate(180deg)}
 .pbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .pline{position:absolute;top:0;bottom:0;right:0;width:7px;cursor:col-resize;touch-action:none;z-index:6}
@@ -329,7 +337,7 @@ body.resizing{cursor:col-resize;user-select:none}
 
   <div class="readwrap">
   <aside class="panel mini" id="mini" aria-label="ライブラリ">
-    <div class="phead"><span class="plabel">ライブラリ</span><button class="pfold" data-fold="mini" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="phead"><svg class="pico" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3v12M7 3v12M11 4l3.5 10.5"/></svg><span class="plabel">ライブラリ</span><button class="pfold" data-fold="mini" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
     <div class="pbody">
       <input id="miniq" type="search" placeholder="探す" aria-label="ライブラリを探す">
       <ul id="minilist"></ul>
@@ -337,7 +345,7 @@ body.resizing{cursor:col-resize;user-select:none}
     <div class="pline" data-line="mini" title="ドラッグで幅を変える。細くするとしまう"></div>
   </aside>
   <nav class="panel" id="tocp" aria-label="目次" hidden>
-    <div class="phead"><span class="plabel">目次</span><button class="pfold" data-fold="toc" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="phead"><svg class="pico" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h1M7 4.5h8M3 9h1M7 9h8M3 13.5h1M7 13.5h8"/></svg><span class="plabel">目次</span><button class="pfold" data-fold="toc" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
     <div class="pbody toc"><div id="toc"></div></div>
     <div class="pline" data-line="toc" title="ドラッグで幅を変える。細くするとしまう"></div>
   </nav>
@@ -365,7 +373,7 @@ body.resizing{cursor:col-resize;user-select:none}
 <!-- ライブラリ -->
 <main id="lib" class="lib" hidden>
   <aside class="panel" id="sidep" aria-label="ライブラリの絞り込み">
-    <div class="phead"><span class="plabel">ライブラリ</span><button class="pfold" data-fold="side" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="phead"><svg class="pico" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3v12M7 3v12M11 4l3.5 10.5"/></svg><span class="plabel">ライブラリ</span><button class="pfold" data-fold="side" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
     <div class="pbody side">
     <div id="f-top"></div>
     <div class="fh"><h2>フォルダ</h2><button id="newfolder" title="フォルダを作る" aria-label="フォルダを作る">＋</button></div>
@@ -627,9 +635,9 @@ const PANELS = {mini:{el:"#mini", def:264, min:180, max:480, name:"ライブラ�
 function applyPanels(){
   for (const k in PANELS) { const P = PANELS[k], el = $(P.el), open = !!prefs[k], b = el.querySelector(".pfold");
     el.classList.toggle("shut", !open); el.style.setProperty("--pw", prefs[k + "w"] + "px");
-    b.setAttribute("aria-expanded", open); b.title = P.name + (open ? "をしまう" : "を開く"); b.setAttribute("aria-label", b.title); }
+    b.setAttribute("aria-expanded", open); b.title = P.name + (open ? "をしまう" : "を開く"); b.setAttribute("aria-label", b.title); el.title = open ? "" : b.title; }
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-fold]"); if (b) { prefs[b.dataset.fold] = !prefs[b.dataset.fold]; applyPanels(); savePrefs(); } });
+document.addEventListener("click", e => { const shut = e.target.closest(".panel.shut"), b = e.target.closest("[data-fold]") || (shut && !e.target.closest(".pline") && shut.querySelector("[data-fold]")); if (b) { prefs[b.dataset.fold] = !prefs[b.dataset.fold]; applyPanels(); savePrefs(); } });
 $$(".pline").forEach(line => {
   const k = line.dataset.line, P = PANELS[k], el = $(P.el);
   line.addEventListener("pointerdown", e => {
