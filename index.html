@@ -102,9 +102,22 @@ button{cursor:pointer}
 .pagetabs{display:none}
 
 /* 読みやすい表示 */
-.flow{display:grid;grid-template-columns:200px minmax(0,680px);gap:48px;max-width:980px;margin:0 auto;padding:36px 20px 120px}
+.flow{--tocw:200px;--w:680px;--split:50%;display:grid;grid-template-columns:var(--tocw) minmax(0,var(--w));gap:48px;width:fit-content;max-width:100%;margin:0 auto;padding:36px 20px 120px}
+.flow.notoc{--tocw:30px}
+.stage{position:relative;min-width:0}
+.grip{position:absolute;top:0;bottom:0;right:-14px;width:14px;cursor:col-resize;touch-action:none}
+.grip::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;border-radius:1px;background:transparent;transition:background .15s}
+.grip:hover::after,.grip.drag::after{background:#9aa6ba}
+.flow.bi .grip{right:auto;left:calc(var(--split) - 10px);width:20px}
+.flow.bi .grip::after{left:9px}
+body.resizing{cursor:col-resize;user-select:none}
 .toc{position:sticky;top:120px;align-self:start;font-size:13px}
-.toc b{display:block;font-weight:500;color:var(--quiet);margin-bottom:8px}
+.tocbtn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;margin-bottom:8px;color:var(--quiet);font-weight:500;font-size:13px}
+.tocbtn:hover{color:var(--ink)}
+.tocbtn .arw{width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.flow.notoc .tocbtn .lbl,.flow.notoc #toc{display:none}
+.flow.notoc .tocbtn{width:30px;height:30px;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.flow.notoc .tocbtn .arw{transform:rotate(225deg);margin-left:-3px}
 .toc a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--quiet);text-decoration:none}
 .toc a:hover{color:var(--ink);border-color:var(--ink)}
 .art{background:var(--paper);padding:48px 56px;border-radius:4px;box-shadow:0 1px 2px rgba(28,35,48,.08)}
@@ -114,8 +127,9 @@ button{cursor:pointer}
 .art h2{font-family:var(--ui);font-size:16px;font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
 .art p{font-family:var(--ja);font-size:16.5px;line-height:2;margin:0 0 18px}
 .art p.enp{font-family:var(--en);font-size:16px;line-height:1.75;color:#3a4252}
-.flow.bi{grid-template-columns:160px minmax(0,1fr);max-width:1360px;gap:32px}
-.art.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:0;background:none;box-shadow:none}
+.flow.bi{--tocw:160px;grid-template-columns:var(--tocw) minmax(0,1fr);width:auto;max-width:1400px;gap:32px}
+.flow.bi.notoc{--tocw:30px}
+.art.duo{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:0 20px;padding:0;background:none;box-shadow:none}
 .art.duo .cell{background:var(--paper);padding:0 44px;min-width:0}
 .art.duo .cell:nth-child(-n+2){padding-top:44px;border-radius:4px 4px 0 0}
 .art.duo .cell:nth-last-child(-n+2){padding-bottom:44px;border-radius:0 0 4px 4px}
@@ -164,7 +178,8 @@ button{cursor:pointer}
   .flow{grid-template-columns:1fr;padding:0 0 100px} .toc{display:none}
   .art{padding:28px 20px;border-radius:0;box-shadow:none}
   .art p{font-size:16px}
-  .flow.bi{grid-template-columns:1fr;gap:0}
+  .flow,.flow.bi{grid-template-columns:1fr;gap:0;width:auto}
+  .grip{display:none}
   .art.duo{grid-template-columns:1fr 1fr;gap:0 2px}
   .art.duo .cell{padding:0 12px}
   .art.duo .cell p{font-size:13.5px;line-height:1.75}
@@ -211,12 +226,10 @@ button{cursor:pointer}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <label class="pick"><span>表示</span>
-      <select id="view">
-        <option value="pair">PDF</option>
-        <option value="flow">HTML</option>
-      </select>
-    </label>
+    <div class="seg" id="viewseg" role="group" aria-label="表示">
+      <button data-view="pair" aria-pressed="true">PDF</button>
+      <button data-view="flow" aria-pressed="false">HTML</button>
+    </div>
     <span id="langbox" class="langbox" hidden>
       <label class="pick"><span>言語</span>
         <select id="lang">
@@ -241,8 +254,14 @@ button{cursor:pointer}
   </section>
 
   <section id="flow" class="flow" hidden>
-    <nav class="toc" aria-label="目次"><b>目次</b><div id="toc"></div></nav>
-    <article class="art" id="art"></article>
+    <nav class="toc" aria-label="目次">
+      <button id="toctoggle" class="tocbtn" aria-expanded="true" title="目次をしまう・開く"><span class="lbl">目次</span><span class="arw" aria-hidden="true"></span></button>
+      <div id="toc"></div>
+    </nav>
+    <div class="stage" id="stage">
+      <article class="art" id="art"></article>
+      <div class="grip" id="grip" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div>
+    </div>
   </section>
 </main>
 
@@ -327,7 +346,11 @@ function translate(){
   steps.forEach(([m,w],i) => setTimeout(() => { $("#wmsg").textContent = m; $("#wbar").style.width = w+"%"; }, 80 + i*750));
   setTimeout(openPaper, 80 + steps.length*750);
 }
-function openPaper(){ $("#rttl").textContent = PAPER.title_ja; go("read"); }
+function openPaper(){
+  $("#rttl").textContent = PAPER.title_ja; go("read");
+  $("#lang").value = lang; applySize(); $("#flow").classList.toggle("notoc", !prefs.toc); $("#toctoggle").setAttribute("aria-expanded", prefs.toc);
+  setView(prefs.view);
+}
 $("#drop").addEventListener("click", translate);
 ["dragover","dragleave","drop"].forEach(ev => $("#drop").addEventListener(ev, e => { e.preventDefault(); $("#drop").classList.toggle("over", ev === "dragover"); if (ev === "drop") translate(); }));
 $("#urlform").addEventListener("submit", e => { e.preventDefault(); translate(); });
@@ -371,8 +394,13 @@ const S = PAPER.sections;
 $("#pages-en").innerHTML = sheet("en", S.slice(0,2), true) + sheet("en", S.slice(2), false);
 $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice(2), false);
 
+// 最後に使った表示を覚えておき、次に開いたときはそのままにする
+const prefs = {view:"pair", lang:"ja", bi:false, toc:true, w:680, split:50};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader") || "{}")); } catch (e) {}
+function savePrefs(){ try { localStorage.setItem("pt-reader", JSON.stringify(prefs)); } catch (e) {} }
+
 // HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
-let lang = "ja", bi = false;
+let lang = prefs.lang, bi = prefs.bi;
 const T = t => t.replace("{term}", "作業記憶");
 // 1つの言語で論文をまるごと組む。先頭が題名と著者、その後ろに節ごとのかたまりが続く
 function docParts(L, ids){
@@ -469,15 +497,35 @@ document.addEventListener("click", e => {
   const sv = e.target.closest("[data-sideview]");
   if (sv) { press(sv.parentElement, sv); $$("#pair>div").forEach(d => d.classList.toggle("on", d.dataset.side === sv.dataset.sideview)); }
 });
-$("#lang").addEventListener("change", e => { lang = e.target.value; hidePop(); renderFlow(); });
-$("#bi").addEventListener("change", e => { bi = e.target.checked; hidePop(); renderFlow(); });
+$("#lang").addEventListener("change", e => { lang = e.target.value; hidePop(); renderFlow(); prefs.lang = lang; savePrefs(); });
+$("#bi").addEventListener("change", e => { bi = e.target.checked; hidePop(); renderFlow(); prefs.bi = bi; savePrefs(); });
 function setView(v){
-  $("#view").value = v; hidePop();
+  $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v)); hidePop();
   $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
   $("#langbox").hidden = v === "pair"; $(".pagetabs").hidden = v !== "pair";
   if (v === "flow") renderFlow();
+  prefs.view = v; savePrefs();
 }
-$("#view").addEventListener("change", e => setView(e.target.value));
+document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
+
+// 目次をしまう・開く
+function setToc(open){ $("#flow").classList.toggle("notoc", !open); $("#toctoggle").setAttribute("aria-expanded", open); prefs.toc = open; savePrefs(); }
+$("#toctoggle").addEventListener("click", () => setToc($("#flow").classList.contains("notoc")));
+
+// 幅を変える。1本のときは本文の幅、対訳のときは左右の割合。ダブルクリックで元に戻す（対訳は左右同じ幅）
+function applySize(){ $("#flow").style.setProperty("--w", prefs.w + "px"); $("#flow").style.setProperty("--split", prefs.split + "%"); }
+$("#grip").addEventListener("pointerdown", e => {
+  e.preventDefault(); const g = $("#grip"), box = $("#stage").getBoundingClientRect(), duo = $("#art").classList.contains("duo");
+  g.setPointerCapture(e.pointerId); g.classList.add("drag"); document.body.classList.add("resizing");
+  const move = ev => {
+    if (duo) prefs.split = Math.round(Math.min(72, Math.max(28, (ev.clientX - box.left) / box.width * 100)));
+    else prefs.w = Math.round(Math.min(1100, Math.max(440, ev.clientX - box.left)));
+    applySize();
+  };
+  const up = () => { g.removeEventListener("pointermove", move); g.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); };
+  g.addEventListener("pointermove", move); g.addEventListener("pointerup", up, {once:true});
+});
+$("#grip").addEventListener("dblclick", () => { if ($("#art").classList.contains("duo")) prefs.split = 50; else prefs.w = 680; applySize(); savePrefs(); });
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
 // ライブラリ
