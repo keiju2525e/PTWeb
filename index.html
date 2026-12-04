@@ -514,9 +514,13 @@ $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice
 
 // 最後に使った表示を覚えておき、次に開いたときはそのままにする
 // w・pw は1本で読むときの幅、split・psplit は対訳の左右の割合（%）、fs は文字、pz は対訳のPDFの拡大率
-const prefs = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:200, miniw:264, side:true, sidew:230, w:680, split:50, fs:1, pz:1, pw:640, psplit:50, mini:false};
-try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-4") || "{}")); } catch (e) {}
-function savePrefs(){ try { localStorage.setItem("pt-reader-4", JSON.stringify(prefs)); } catch (e) {} }
+// 目次の最初の幅：節の見出しが折り返さずに読める広さ。狭い画面では少し控える
+const TOC_W = innerWidth < 1200 ? 220 : 264;
+const DEFAULTS = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:TOC_W, miniw:264, side:true, sidew:230, w:680, split:50, fs:1, pz:1, pw:640, psplit:50, mini:false};
+const prefs = {...DEFAULTS};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-5") || "{}")); } catch (e) {}
+// 自分で変えたものだけを覚える。変えていないものは、いつも最初の値に従う
+function savePrefs(){ try { const own = {}; for (const k in prefs) if (prefs[k] !== DEFAULTS[k]) own[k] = prefs[k]; localStorage.setItem("pt-reader-5", JSON.stringify(own)); } catch (e) {} }
 
 // HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
 let lang = prefs.lang, bi = prefs.bi, view = prefs.view;
@@ -631,7 +635,7 @@ function setView(v){
 document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
 
 // 横のパネル：右端の線をドラッグで幅を変える。細くしすぎるとしまう。見出しの右端の印でも開け閉めできる
-const PANELS = {mini:{el:"#mini", def:264, min:180, max:480, name:"ライブラリ"}, toc:{el:"#tocp", def:200, min:130, max:400, name:"目次"}, side:{el:"#sidep", def:230, min:170, max:420, name:"ライブラリ"}};
+const PANELS = {mini:{el:"#mini", def:264, min:180, max:480, name:"ライブラリ"}, toc:{el:"#tocp", def:TOC_W, min:150, max:440, name:"目次"}, side:{el:"#sidep", def:230, min:170, max:420, name:"ライブラリ"}};
 function applyPanels(){
   for (const k in PANELS) { const P = PANELS[k], el = $(P.el), open = !!prefs[k], b = el.querySelector(".pfold");
     el.classList.toggle("shut", !open); el.style.setProperty("--pw", prefs[k + "w"] + "px");
