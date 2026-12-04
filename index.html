@@ -30,7 +30,6 @@ button{cursor:pointer}
 .nav{display:flex;gap:4px;margin-left:8px}
 .nav button{background:none;border:0;padding:6px 12px;border-radius:6px;color:var(--quiet)}
 .nav button[aria-current="page"]{color:var(--ink);background:var(--desk);font-weight:500}
-.bar .note{margin-left:auto;color:var(--quiet);font-size:12px}
 
 /* 入口 */
 .home{max-width:640px;margin:0 auto;padding:9vh 20px 60px}
@@ -66,7 +65,16 @@ button{cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .s{cursor:pointer;border-radius:2px;transition:background .1s}
 .s.hot{background:var(--marker-soft)}
-.s.mark{background:var(--marker)}
+
+.pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--quiet)}
+.pick select{appearance:none;-webkit-appearance:none;height:34px;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:500;
+  background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231c2330' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center}
+.langbox{display:inline-flex;align-items:center;gap:14px}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--ink);margin:0}
+.check:has(input:disabled){color:#aab1bd;cursor:default}
+.pop{position:absolute;z-index:40;max-width:320px;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.6;padding:8px 12px;border-radius:8px;box-shadow:0 6px 20px -6px rgba(28,35,48,.45)}
+.pop small{display:block;opacity:.65;font-size:11.5px;margin-bottom:2px}
 
 /* PDFの2枚並び */
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
@@ -98,6 +106,7 @@ button{cursor:pointer}
 .art h2{font-family:var(--ui);font-size:16px;font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
 .art p{font-family:var(--ja);font-size:16.5px;line-height:2;margin:0 0 18px}
 .art p.enp{font-family:var(--en);font-size:16px;line-height:1.75;color:#3a4252}
+.art .src.j{font-family:var(--ja);font-size:15px;line-height:1.8}
 .art .src{display:block;font-family:var(--en);font-size:14.5px;line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
 .art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:18px;margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
 .art .eq:hover{border-color:var(--line);background:var(--desk)}
@@ -106,7 +115,6 @@ button{cursor:pointer}
 .art figcaption{font-size:13px;color:var(--quiet);margin-top:8px;font-family:var(--ui)}
 .term{border-bottom:1.5px dotted var(--blue);cursor:help;position:relative}
 .term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;top:1.9em;z-index:5;width:260px;background:var(--ink);color:#fff;font-family:var(--ui);font-size:12.5px;line-height:1.6;padding:8px 10px;border-radius:6px}
-.art p.hint{font-size:12.5px;line-height:1.7;color:var(--quiet);margin:0 0 24px;font-family:var(--ui)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:50}
 
 /* ライブラリ */
@@ -117,7 +125,6 @@ button{cursor:pointer}
 .side button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px}
 .side button[aria-pressed="true"]{background:var(--paper);font-weight:500}
 .side button span{color:var(--quiet);font-size:12px}
-.side .later{margin:6px 10px 0;font-size:12px;color:var(--quiet);line-height:1.6}
 .main{padding:24px 24px 60px}
 .mainhead{display:flex;gap:10px;align-items:center;margin-bottom:14px}
 .mainhead input{flex:1;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
@@ -135,7 +142,6 @@ button{cursor:pointer}
 .empty{padding:40px;text-align:center;color:var(--quiet)}
 
 @media (max-width:820px){
-  .bar .note{display:none}
   .pair{grid-template-columns:1fr;padding-top:12px}
   .pair>div[data-side]{display:none} .pair>div.on{display:block}
   .pagetabs{display:flex;justify-content:center;padding:10px 20px 0}
@@ -157,7 +163,6 @@ button{cursor:pointer}
     <button data-go="home">翻訳する</button>
     <button data-go="lib">ライブラリ</button>
   </nav>
-  <span class="note">UIモック。論文はダミーで、翻訳は実際には動きません</span>
 </header>
 
 <!-- 入口：翻訳だけしたい人 -->
@@ -186,15 +191,21 @@ button{cursor:pointer}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <div class="seg" role="group" aria-label="表示">
-      <button data-view="pair" aria-pressed="true">PDFを並べる</button>
-      <button data-view="flow" aria-pressed="false">読みやすい表示</button>
-    </div>
-    <div class="seg" id="langseg" role="group" aria-label="言語" hidden>
-      <button data-lang="ja" aria-pressed="true">日本語</button>
-      <button data-lang="both" aria-pressed="false">対訳</button>
-      <button data-lang="en" aria-pressed="false">English</button>
-    </div>
+    <label class="pick"><span>表示</span>
+      <select id="view">
+        <option value="pair">PDF</option>
+        <option value="flow">HTML</option>
+      </select>
+    </label>
+    <span id="langbox" class="langbox" hidden>
+      <label class="pick"><span>言語</span>
+        <select id="lang">
+          <option value="orig">原文（English）</option>
+          <option value="ja" selected>日本語</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="bi"><span>対訳</span></label>
+    </span>
     <button class="btn small ghost" id="save">ライブラリに保存</button>
   </div>
 
@@ -222,7 +233,6 @@ button{cursor:pointer}
     <div id="f-all"></div>
     <h2>プロジェクト</h2>
     <div id="f-proj"></div>
-    <p class="later">論文は保存したときに、プロジェクトへ自動で振り分けます（後から足す機能。今は見た目だけ）</p>
     <h2>タグ</h2>
     <div id="f-tag"></div>
   </aside>
@@ -235,6 +245,7 @@ button{cursor:pointer}
   </section>
 </main>
 
+<div class="pop" id="pop" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -322,52 +333,83 @@ const S = PAPER.sections;
 $("#pages-en").innerHTML = sheet("en", S.slice(0,2), true) + sheet("en", S.slice(2), false);
 $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice(2), false);
 
-// 読みやすい表示
-let lang = "ja";
+// HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
+let lang = "ja", bi = false;
+const T = t => t.replace("{term}", "作業記憶");
 function renderFlow(){
-  const para = list => {
-    if (lang === "both") return `<p>${list.map(p=>span(p,"ja")).join("")}</p><p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`;
-    if (lang === "en") return `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`;
-    return `<p>${list.map(p=>span(p,"ja")).join("")}</p>`;
-  };
-  const E = lang === "en";
-  $("#art").innerHTML = `<h1>${E?PAPER.title_en:PAPER.title_ja}</h1>${E?"":`<p class="orig">${PAPER.title_en}</p>`}<p class="au">${PAPER.authors}</p>`
-    + `<p class="hint">${E?"":"文を押すと原文が開きます。もう一度押すと色が付きます。点線の語は解説が出ます。"}</p>`
-    + S.map((sec,i) => `<h2 id="sec${i}">${E?sec.h_en:sec.h_ja}</h2>${para(sec.s)}`
-      + (sec.fig ? `<figure><div></div><figcaption>${E?sec.fig[0]:sec.fig[1]}</figcaption></figure>` : "")
+  const O = lang === "orig";
+  const para = list => O ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`
+    : `<p>${list.map(p=>span(p,"ja")).join("")}</p>` + (bi ? `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>` : "");
+  $("#art").innerHTML = `<h1>${O?PAPER.title_en:PAPER.title_ja}</h1><p class="au">${PAPER.authors}</p>`
+    + S.map((sec,i) => `<h2 id="sec${i}">${O?sec.h_en:sec.h_ja}</h2>${para(sec.s)}`
+      + (sec.fig ? `<figure><div></div><figcaption>${O?sec.fig[0]:sec.fig[1]}</figcaption></figure>` : "")
       + (sec.eq ? `<button class="eq" data-tex="P(\\mathrm{update}) = \\sigma(g \\cdot d - \\theta)" title="押すとTeXをコピー">${sec.eq}</button>` : "")
       + (sec.s2 ? para(sec.s2) : "")).join("");
-  if (lang !== "en") $("#art").innerHTML = $("#art").innerHTML.replace("作業記憶と呼ばれる", TERM + "と呼ばれる");
-  $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${E?sec.h_en:sec.h_ja}</a>`).join("");
-  marks.forEach(id => $$(`[data-s="${id}"]`).forEach(x => x.classList.add("mark")));
+  if (!O) $("#art").innerHTML = $("#art").innerHTML.replace("作業記憶と呼ばれる", TERM + "と呼ばれる");
+  $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
+  $("#bi").disabled = O; $("#bi").checked = bi && !O;
 }
 const byId = id => { for (const sec of S) for (const p of [...sec.s, ...(sec.s2||[])]) if (p.id == id) return p; };
 
-// 文の上に乗ると、原文と訳の同じ文が光る。押すと色が残る（日英で共通）
-const marks = new Set();
+// 文の上に乗ると、原文と訳の同じ文が光る
 document.addEventListener("mouseover", e => { const s = e.target.closest(".s"); $$(".s.hot").forEach(x => x.classList.remove("hot")); if (s) $$(`[data-s="${s.dataset.s}"]`).forEach(x => x.classList.add("hot")); });
+
+// 文を押すと、その文だけもう一方の言語が開く。もう一度押すと閉じる
 document.addEventListener("click", e => {
   if (e.target.closest(".term")) return;
-  const s = e.target.closest(".s"); if (!s) return;
-  const id = s.dataset.s, inFlow = !!s.closest("#art");
-  if (inFlow && lang === "ja") {
+  const s = e.target.closest("#art .s"); if (!s || bi) return;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => {                          // 語を選ぶ操作（ダブルクリックやドラッグ）と区別するため、少し待つ
+    if (String(getSelection()).trim() || !s.isConnected) return;
     const next = s.nextElementSibling;
-    if (!(next && next.classList.contains("src"))) { s.insertAdjacentHTML("afterend", `<span class="src">${byId(id)[0]}</span>`); return; }
-    if (marks.has(id)) { next.remove(); }
-  }
-  marks.has(id) ? marks.delete(id) : marks.add(id);
-  $$(`[data-s="${id}"]`).forEach(x => x.classList.toggle("mark", marks.has(id)));
+    if (next && next.classList.contains("src")) { next.remove(); return; }
+    const p = byId(s.dataset.s), O = lang === "orig";
+    s.insertAdjacentHTML("afterend", `<span class="src${O?" j":""}">${O ? T(p[1]) : p[0]}</span>`);
+  }, 230);
 });
+let tapTimer;
+document.addEventListener("dblclick", () => clearTimeout(tapTimer));
 document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
+
+// 語や句を選ぶと、その部分だけの訳が出る
+const WORDS = [["working memory","作業記憶"],["animals","動物"],["keep","保持する"],["recent","直前の"],["guide","導く"],["seconds","秒"],["store","貯蔵"],["compact","小さな"],["identified","同定される"],["replace","置き換える"],["erased","消去した"],["rule","規則"],["results","結果"],["role","役割"],["question","問い"],["dopaminergic neurons","ドーパミン作動性ニューロン"],["dopamine","ドーパミン"],["mushroom body","キノコ体"],["neurons","ニューロン"],["neuron","ニューロン"],["circuit","回路"],["odors","匂い"],["odor","匂い"],["threshold","しきい値"],["gain","利得"],["gate","門"],["gates","制御する"],["gating","門の開閉"],["updates","更新"],["update","更新"],["overwrite","上書きする"],["stable","安定した"],["flexible","柔軟な"],["behavior","行動"],["primates","霊長類"],["rodents","齧歯類"],["prefrontal cortex","前頭前野"],["silencing","抑制"],["activating","活性化"],["storage","貯蔵"],["delay period","遅延期間"],["probability","確率"],["flies","ハエ"],["fly","ハエ"],["brain","脳"],["sensory information","感覚情報"],["learned","学習される"]];
+function lookup(text){   // [見出しにする語, 訳] を返す
+  const raw = text.trim(), t = raw.toLowerCase(), en = /[a-z]/.test(t);
+  const hit = WORDS.find(w => w[0] === t || w[1] === raw)
+    || WORDS.find(w => en ? (t.includes(w[0]) || (t.length > 3 && w[0].includes(t))) : (raw.includes(w[1]) || (raw.length > 1 && w[1].includes(raw))));
+  return hit ? (en ? [hit[0], hit[1]] : [hit[1], hit[0]]) : null;
+}
+function hidePop(){ $("#pop").hidden = true; }
+document.addEventListener("mouseup", e => {
+  if (e.target.closest("#pop")) return;
+  const sel = getSelection(), text = String(sel).trim();
+  if (!text || text.length > 80 || !sel.rangeCount || !e.target.closest("#art")) return hidePop();
+  const node = sel.anchorNode.parentElement.closest(".s"); if (!node) return hidePop();
+  const p = byId(node.dataset.s), hit = lookup(text), fromEn = /[a-zA-Z]/.test(text);
+  const out = hit ? hit[1] : (fromEn ? T(p[1]) : p[0]);
+  const pop = $("#pop"), r = sel.getRangeAt(0).getBoundingClientRect();
+  pop.innerHTML = `<small>${hit ? hit[0] : "この文の訳"}</small>${out}`; pop.hidden = false;
+  pop.style.left = Math.max(12, Math.min(scrollX + r.left, scrollX + innerWidth - pop.offsetWidth - 12)) + "px";
+  pop.style.top = (scrollY + r.bottom + 8) + "px";
+});
+document.addEventListener("mousedown", e => { if (!e.target.closest("#pop")) hidePop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
 
 // 表示の切り替え
 function press(group, btn){ group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn)); }
 document.addEventListener("click", e => {
-  const v = e.target.closest("[data-view]"), l = e.target.closest("[data-lang]"), sv = e.target.closest("[data-sideview]");
-  if (v) { press(v.parentElement, v); const flow = v.dataset.view === "flow"; $("#pair").hidden = flow; $("#flow").hidden = !flow; $("#langseg").hidden = !flow; $(".pagetabs").hidden = flow; if (flow) renderFlow(); }
-  if (l) { press(l.parentElement, l); lang = l.dataset.lang; renderFlow(); }
+  const sv = e.target.closest("[data-sideview]");
   if (sv) { press(sv.parentElement, sv); $$("#pair>div").forEach(d => d.classList.toggle("on", d.dataset.side === sv.dataset.sideview)); }
 });
+$("#lang").addEventListener("change", e => { lang = e.target.value; hidePop(); renderFlow(); });
+$("#bi").addEventListener("change", e => { bi = e.target.checked; hidePop(); renderFlow(); });
+function setView(v){
+  $("#view").value = v; hidePop();
+  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
+  $("#langbox").hidden = v === "pair"; $(".pagetabs").hidden = v !== "pair";
+  if (v === "flow") renderFlow();
+}
+$("#view").addEventListener("change", e => setView(e.target.value));
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
 // ライブラリ
