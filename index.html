@@ -52,7 +52,9 @@ button{cursor:pointer}
 
 /* 読む */
 .tools{position:sticky;top:52px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 20px;background:var(--paper);border-bottom:1px solid var(--line)}
-.tools .ttl{flex:1;min-width:160px;font-size:13px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools .gap{flex:1}
+@media (min-width:821px){.tools{flex-wrap:nowrap} .tools>:not(.ttl):not(.gap){flex:none}}
+.tools .ttl{flex:0 1 auto;max-width:34%;min-width:0;margin-right:8px;font-size:13px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
 .seg button{background:none;border:0;padding:6px 12px;font-size:13px;color:var(--quiet)}
 .seg button+button{border-left:1px solid var(--line)}
@@ -136,6 +138,7 @@ button{cursor:pointer}
 .mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sizebtn button{min-width:34px;font-family:var(--en)}
 .sizebtn button{font-size:17px;line-height:1;font-family:var(--ui)}
+.textbtn.off{visibility:hidden}   /* 場所だけ取っておく：隣は空きなので見た目は変わらず、出てもほかが動かない */
 .textbtn button{min-width:34px;font-family:var(--en);line-height:1}
 .textbtn button:first-child{font-size:12px} .textbtn button:last-child{font-size:16px}
 
@@ -317,11 +320,6 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <!-- 文字だけの大きさはHTMLのときだけ出る。右寄せの並びの左端に置くので、出たり消えたりしてもほかのボタンは動かない -->
-    <div class="seg textbtn" id="textseg" role="group" aria-label="文字の大きさ" hidden>
-      <button data-text="-1" aria-label="文字を小さく" title="文字を小さく（紙の幅はそのまま）">A</button>
-      <button data-text="1" aria-label="文字を大きく" title="文字を大きく（紙の幅はそのまま）">A</button>
-    </div>
     <div class="seg" id="viewseg" role="group" aria-label="表示">
       <button data-view="pair" aria-pressed="true">PDF</button>
       <button data-view="flow" aria-pressed="false">HTML</button>
@@ -330,6 +328,12 @@ body.resizing{cursor:col-resize;user-select:none}
       <button data-size="-1" aria-label="縮小" title="縮小（Ctrl＋ホイールでも）">−</button>
       <button data-size="1" aria-label="拡大" title="拡大（Ctrl＋ホイールでも）">＋</button>
     </div>
+    <!-- 文字だけの大きさはHTMLのときだけ、拡大・縮小の隣に出る。見え方のボタンは左から並べ、その右は空きなので、出たり消えたりしてもほかのボタンは動かない -->
+    <div class="seg textbtn off" id="textseg" role="group" aria-label="文字の大きさ">
+      <button data-text="-1" aria-label="文字を小さく" title="文字を小さく（紙の幅はそのまま）">A</button>
+      <button data-text="1" aria-label="文字を大きく" title="文字を大きく（紙の幅はそのまま）">A</button>
+    </div>
+    <span class="gap"></span>
     <span id="langbox" class="langbox">
       <label class="pick"><span>言語</span>
         <select id="lang">
@@ -702,7 +706,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-size
 // 文字だけの大きさ（HTMLだけ）：紙の幅はそのままで、文字が変わって折り返す。PDFのときは出さない
 document.addEventListener("click", e => { const b = e.target.closest("[data-text]"); if (!b || b.disabled) return;
   prefs.ht = Math.round(Math.min(1.8, Math.max(0.6, prefs.ht + b.dataset.text * 0.1)) * 10) / 10; applySize(); savePrefs(); });
-function applyTextBtn(){ $("#textseg").hidden = view !== "flow"; }
+function applyTextBtn(){ $("#textseg").classList.toggle("off", view !== "flow"); }
 new ResizeObserver(() => applySize()).observe($(".readmain"));
 // 目次：PDFでは、見えている紙の中のその節へ移る
 document.addEventListener("click", e => { const a = e.target.closest("#toc a"); if (!a || view !== "pair") return; e.preventDefault();
