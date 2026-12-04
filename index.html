@@ -85,16 +85,13 @@ button{cursor:pointer}
 .art .src[data-close]{cursor:pointer}
 
 /* PDFの2枚並び */
-.pair{--pz:1280px;--pw:640px;--psplit:50%;padding:24px 20px 80px}
+.pair{--pz:100%;--pw:640px;padding:24px 20px 80px}
 .pair .stage{width:var(--pz);max-width:100%;margin:0 auto}
 .pair.one .stage{width:var(--pw)}
-.pcols{display:grid;grid-template-columns:calc(var(--psplit) - 10px) minmax(0,1fr);gap:20px}
+.pcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .pair.one .pcols{grid-template-columns:1fr}
 .pcols>div.off{display:none}
-.pair .grip{left:calc(var(--psplit) - 10px);right:auto;width:20px}
-.pair .grip::after{left:9px}
-.pair.one .grip{left:auto;right:-14px;width:14px}
-.pair.one .grip::after{left:6px}
+
 .pair h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sheet{background:var(--paper);box-shadow:0 1px 2px rgba(28,35,48,.08),0 8px 24px -12px rgba(28,35,48,.18);aspect-ratio:210/297;padding:6.5% 7%;margin-bottom:20px;overflow:hidden;container-type:inline-size}
 .sheet .pg{font-size:1.86cqw;line-height:1.5}
@@ -130,14 +127,12 @@ button{cursor:pointer}
 .sizebtn button:first-child{font-size:12px} .sizebtn button:last-child{font-size:16px;line-height:1}
 
 /* 読みやすい表示 */
-.flow{--tocw:200px;--w:680px;--split:50%;--fs:1;display:grid;grid-template-columns:var(--tocw) minmax(0,var(--w));gap:48px;width:fit-content;max-width:100%;margin:0 auto;padding:36px 20px 120px}
+.flow{--tocw:200px;--w:680px;--dw:100%;--fs:1;display:grid;grid-template-columns:var(--tocw) minmax(0,var(--w));gap:48px;width:fit-content;max-width:100%;margin:0 auto;padding:36px 20px 120px}
 .flow.notoc{--tocw:30px}
 .stage{position:relative;min-width:0}
 .grip{position:absolute;top:0;bottom:0;right:-14px;width:14px;cursor:col-resize;touch-action:none}
 .grip::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;border-radius:1px;background:transparent;transition:background .15s}
 .grip:hover::after,.grip.drag::after{background:#9aa6ba}
-.flow.bi .grip{right:auto;left:calc(var(--split) - 10px);width:20px}
-.flow.bi .grip::after{left:9px}
 body.resizing{cursor:col-resize;user-select:none}
 .toc{position:sticky;top:120px;align-self:start;font-size:13px}
 .tocbtn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;margin-bottom:8px;color:var(--quiet);font-weight:500;font-size:13px}
@@ -155,9 +150,10 @@ body.resizing{cursor:col-resize;user-select:none}
 .art h2{font-family:var(--ui);font-size:calc(16px*var(--fs));font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
 .art p{font-family:var(--ja);font-size:calc(16.5px*var(--fs));line-height:2;margin:0 0 18px}
 .art p.enp{font-family:var(--en);font-size:calc(16px*var(--fs));line-height:1.75;color:#3a4252}
-.flow.bi{--tocw:160px;grid-template-columns:var(--tocw) minmax(0,1fr);width:auto;max-width:1400px;gap:32px}
+.flow.bi{--tocw:160px;grid-template-columns:var(--tocw) minmax(0,1fr);width:auto;max-width:none;gap:32px}
+.flow.bi .stage{width:var(--dw);max-width:100%;justify-self:center}
 .flow.bi.notoc{--tocw:30px}
-.art.duo{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:0 20px;padding:0;background:none;box-shadow:none}
+.art.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:0;background:none;box-shadow:none}
 .art.duo .cell{background:var(--paper);padding:0 44px;min-width:0}
 .art.duo .cell:nth-child(-n+2){padding-top:44px;border-radius:4px 4px 0 0}
 .art.duo .cell:nth-last-child(-n+2){padding-bottom:44px;border-radius:0 0 4px 4px}
@@ -439,9 +435,10 @@ $("#pages-en").innerHTML = sheet("en", S.slice(0,2), true) + sheet("en", S.slice
 $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice(2), false);
 
 // 最後に使った表示を覚えておき、次に開いたときはそのままにする
-const prefs = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, w:680, split:50, fs:1, pz:1280, pw:640, psplit:50, mini:false};
-try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader") || "{}")); } catch (e) {}
-function savePrefs(){ try { localStorage.setItem("pt-reader", JSON.stringify(prefs)); } catch (e) {} }
+// dw と pz は対訳のときの全体の幅。null は「画面いっぱい」
+const prefs = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, w:680, dw:null, fs:1, pz:null, pw:640, mini:false};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-2") || "{}")); } catch (e) {}
+function savePrefs(){ try { localStorage.setItem("pt-reader-2", JSON.stringify(prefs)); } catch (e) {} }
 
 // HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
 let lang = prefs.lang, bi = prefs.bi, view = prefs.view;
@@ -561,30 +558,39 @@ $("#toctoggle").addEventListener("click", () => setToc($("#flow").classList.cont
 
 // 幅を変える。1本のときは本文の幅、対訳のときは左右の割合。ダブルクリックで元に戻す（対訳は左右同じ幅）
 function applySize(){
-  const f = $("#flow").style, q = $("#pair").style;
-  f.setProperty("--w", prefs.w + "px"); f.setProperty("--split", prefs.split + "%"); f.setProperty("--fs", prefs.fs);
-  q.setProperty("--pw", prefs.pw + "px"); q.setProperty("--pz", prefs.pz + "px"); q.setProperty("--psplit", prefs.psplit + "%");
+  const f = $("#flow").style, q = $("#pair").style, px = v => v ? v + "px" : "100%";
+  f.setProperty("--w", prefs.w + "px"); f.setProperty("--dw", px(prefs.dw)); f.setProperty("--fs", prefs.fs);
+  q.setProperty("--pw", prefs.pw + "px"); q.setProperty("--pz", px(prefs.pz));
 }
 const clamp = (v, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v)));
-// 境目をドラッグ：1本なら幅、左右に並んでいるなら割合。ダブルクリックで元に戻す（左右は同じ幅）
+// 右端をドラッグして幅を変える。対訳は左右同じ幅のまま全体が変わり、最初は画面いっぱい。ダブルクリックで元に戻す
 function bindGrip(grip, stage, isDuo, keys){
   grip.addEventListener("pointerdown", e => {
     e.preventDefault(); const box = stage.getBoundingClientRect(), duo = isDuo();
     grip.setPointerCapture(e.pointerId); grip.classList.add("drag"); document.body.classList.add("resizing");
-    const move = ev => { if (duo) prefs[keys.split] = clamp((ev.clientX - box.left) / box.width * 100, 28, 72); else prefs[keys.w] = clamp(ev.clientX - box.left, 420, 1100); applySize(); };
+    const start = box.width, x0 = e.clientX;
+    const move = ev => {
+      if (duo) { const w = start + (ev.clientX - x0) * 2; prefs[keys.dw] = w >= stage.dataset.max - 8 ? null : clamp(w, 720, 4000); }
+      else prefs[keys.w] = clamp(ev.clientX - box.left, 420, 1100);
+      applySize();
+    };
     const up = () => { grip.removeEventListener("pointermove", move); grip.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); };
+    if (duo) { const keep = prefs[keys.dw]; prefs[keys.dw] = null; applySize(); stage.dataset.max = stage.getBoundingClientRect().width; prefs[keys.dw] = keep; applySize(); }
     grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up, {once:true});
   });
-  grip.addEventListener("dblclick", () => { if (isDuo()) prefs[keys.split] = 50; else prefs[keys.w] = keys.def; applySize(); savePrefs(); });
+  grip.addEventListener("dblclick", () => { if (isDuo()) prefs[keys.dw] = null; else prefs[keys.w] = keys.def; applySize(); savePrefs(); });
 }
-bindGrip($("#grip"), $("#stage"), () => $("#art").classList.contains("duo"), {w:"w", split:"split", def:680});
-bindGrip($("#pgrip"), $("#pstage"), () => !$("#pair").classList.contains("one"), {w:"pw", split:"psplit", def:640});
+bindGrip($("#grip"), $("#stage"), () => $("#art").classList.contains("duo"), {w:"w", dw:"dw", def:680});
+bindGrip($("#pgrip"), $("#pstage"), () => !$("#pair").classList.contains("one"), {w:"pw", dw:"pz", def:640});
 
 // 大きさ：HTMLは文字の大きさ、PDFは紙の大きさ
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-size]"); if (!b) return; const d = +b.dataset.size;
   if (view === "flow") prefs.fs = Math.round(Math.min(1.5, Math.max(0.8, prefs.fs + d * 0.1)) * 10) / 10;
-  else if (both()) prefs.pz = clamp(prefs.pz + d * 160, 800, 2080);
+  else if (both()) {   // 対訳のPDF：いっぱいの状態から小さくでき、いっぱいを超えたら「いっぱい」に戻る
+    const keep = prefs.pz; prefs.pz = null; applySize(); const max = $("#pstage").getBoundingClientRect().width;
+    const w = (keep || max) + d * 160; prefs.pz = w >= max - 8 ? null : clamp(w, 720, 4000);
+  }
   else prefs.pw = clamp(prefs.pw + d * 80, 420, 1100);
   applySize(); savePrefs();
 });
