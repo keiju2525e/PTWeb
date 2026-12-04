@@ -43,12 +43,6 @@ button{cursor:pointer}
 .btn{height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:500;white-space:nowrap}
 .btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .btn.small{height:34px;padding:0 12px;font-size:13px}
-.recent{margin-top:48px}
-.recent h2{font-size:13px;font-weight:500;color:var(--quiet);margin:0 0 8px}
-.recent ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.recent li button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px}
-.recent li button:hover{color:var(--blue)}
-.recent time{color:var(--quiet);font-size:13px;white-space:nowrap}
 
 /* 訳している間 */
 .working{max-width:640px;margin:0 auto;padding:22vh 20px;text-align:center}
@@ -123,6 +117,8 @@ button{cursor:pointer}
 .mini li button.cur{background:var(--blue-soft)}
 .mini li b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mini li small{color:var(--quiet);font-size:12px}
+.mini li small i{font-style:normal;color:#d99a06}
+.mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sizebtn button{min-width:34px;font-family:var(--en)}
 .sizebtn button:first-child{font-size:12px} .sizebtn button:last-child{font-size:16px;line-height:1}
 
@@ -182,21 +178,60 @@ body.resizing{cursor:col-resize;user-select:none}
 .side{padding:24px 16px;border-right:1px solid var(--line);font-size:14px}
 .side h2{font-size:12px;font-weight:500;color:var(--quiet);margin:20px 0 6px 10px}
 .side h2:first-child{margin-top:0}
-.side button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px}
+.side button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px}
+.side button:hover{background:rgba(255,255,255,.6)}
 .side button[aria-pressed="true"]{background:var(--paper);font-weight:500}
-.side button span{color:var(--quiet);font-size:12px}
+.side button.over{outline:2px solid var(--blue);background:var(--blue-soft)}
+.side button span{color:var(--quiet);font-size:12px;font-weight:400}
+.side .fh{display:flex;align-items:center;justify-content:space-between;margin:20px 0 6px 10px}
+.side .fh h2{margin:0}
+.side .fh button{width:26px;height:26px;padding:0;justify-content:center;color:var(--quiet);font-size:17px;line-height:1}
+.side .fh button:hover{color:var(--ink)}
+.side input{display:block;width:100%;height:32px;margin:2px 0;padding:0 9px;border:1px solid var(--blue);border-radius:6px;background:var(--paper)}
 .main{padding:24px 24px 60px}
 .mainhead{display:flex;gap:10px;align-items:center;margin-bottom:14px}
 .mainhead input{flex:1;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-.rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:8px}
 .rows li+li{border-top:1px solid var(--line)}
-.rows button{display:grid;grid-template-columns:1fr auto;gap:4px 20px;width:100%;text-align:left;background:none;border:0;padding:14px 16px}
-.rows button:hover{background:#fafbfc}
+.rows li.row{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;gap:0 6px;align-items:start;padding:12px 10px 12px 8px}
+.rows li.row:hover{background:#fafbfc}
+.rows li.row.dragging{opacity:.5}
+.rows .open{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
+.rows .open:hover .t{color:var(--blue)}
+.rows .e{display:block}
+.star,.more{width:34px;height:30px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:#b3bccb}
+.star:hover,.more:hover{background:var(--desk);color:var(--ink)}
+.star svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.star[aria-pressed="true"]{color:#d99a06} .star[aria-pressed="true"] svg{fill:currentColor}
+.more{font-size:18px;line-height:1;letter-spacing:1px}
+.rows .m button{background:var(--desk);border:0;border-radius:4px;padding:1px 7px;color:#465064;font-size:12.5px}
+.rows .m button:hover{background:var(--blue-soft);color:var(--blue)}
+.rows .m .fold{background:none;border:1px solid var(--line)}
+.menu{position:absolute;z-index:30;min-width:220px;max-width:300px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px -10px rgba(28,35,48,.35);padding:6px;font-size:13.5px}
+.menu h3{margin:6px 8px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
+.menu button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:7px 8px;border-radius:6px}
+.menu button:hover{background:var(--desk)}
+.menu button[aria-checked="true"]{font-weight:500}
+.menu button[aria-checked="true"]::after{content:"✓";color:var(--blue)}
+.menu button span{color:var(--quiet);font-size:12px}
+.menu input{display:block;width:100%;height:34px;margin-bottom:4px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--desk)}
+.menu .list{max-height:260px;overflow-y:auto}
+.menu .none{padding:10px 8px;color:var(--quiet)}
+.li-more{right:10px;top:44px}
+.tagwrap{position:relative}
+.tagwrap .menu{right:0;top:42px;width:280px}
+.btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost b{font-weight:500;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px}
+.chips button{background:var(--blue-soft);color:var(--blue);border:0;border-radius:14px;padding:3px 10px}
+.chips button.clr{background:none;color:var(--quiet)}
+.libtitle{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:17px;font-weight:600}
+.libtitle span{font-size:13px;font-weight:400;color:var(--quiet)}
 .rows .t{font-family:var(--ja);font-weight:600;font-size:15.5px;line-height:1.5}
-.rows .e{grid-column:1;font-family:var(--en);font-size:13px;color:var(--quiet)}
-.rows .m{grid-column:1;font-size:12.5px;color:var(--quiet);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.rows .e{font-family:var(--en);font-size:13px;color:var(--quiet)}
+.rows .m{font-size:12.5px;color:var(--quiet);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .tag{background:var(--desk);border-radius:4px;padding:1px 7px;color:#465064}
-.rows .p{grid-row:1/4;grid-column:2;align-self:center;width:84px;font-size:12px;color:var(--quiet);text-align:right}
+.rows .p{align-self:center;width:84px;font-size:12px;color:var(--quiet);text-align:right}
 .rows .p i{display:block;height:3px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden}
 .rows .p i b{display:block;height:100%;background:var(--ink)}
 .empty{padding:40px;text-align:center;color:var(--quiet)}
@@ -242,10 +277,6 @@ body.resizing{cursor:col-resize;user-select:none}
     <input type="text" aria-label="論文のURL" placeholder="論文のURLを貼る（arXiv、bioRxiv、出版社のページ）">
     <button class="btn">翻訳する</button>
   </form>
-  <section class="recent">
-    <h2>最近読んだ論文</h2>
-    <ul id="recent"></ul>
-  </section>
 </main>
 
 <main id="working" class="working" hidden>
@@ -314,18 +345,24 @@ body.resizing{cursor:col-resize;user-select:none}
 <!-- ライブラリ -->
 <main id="lib" class="lib" hidden>
   <aside class="side">
-    <h2>ライブラリ</h2>
-    <div id="f-all"></div>
-    <h2>プロジェクト</h2>
-    <div id="f-proj"></div>
-    <h2>タグ</h2>
-    <div id="f-tag"></div>
+    <div id="f-top"></div>
+    <div class="fh"><h2>フォルダ</h2><button id="newfolder" title="フォルダを作る" aria-label="フォルダを作る">＋</button></div>
+    <div id="f-folder"></div>
   </aside>
   <section class="main">
+    <h1 class="libtitle" id="libtitle"></h1>
     <div class="mainhead">
       <input id="q" type="search" placeholder="題名、著者、タグで探す" aria-label="ライブラリを探す">
+      <div class="tagwrap">
+        <button class="btn small ghost" id="tagbtn" aria-expanded="false">タグ</button>
+        <div class="menu" id="tagmenu" hidden>
+          <input id="tagq" type="search" placeholder="タグを探す" aria-label="タグを探す">
+          <div class="list" id="taglist"></div>
+        </div>
+      </div>
       <button class="btn small" data-go="home">論文を追加</button>
     </div>
+    <div class="chips" id="chips" hidden></div>
     <ul class="rows" id="rows"></ul>
   </section>
 </main>
@@ -366,11 +403,11 @@ const PAPER = {
 const TERM = '<span class="term" tabindex="0" data-tip="作業記憶（working memory）：情報を数秒から数十秒のあいだ保持し、操作するための仕組み。">作業記憶</span>';
 
 const LIBRARY = [
-  {t:PAPER.title_ja,e:PAPER.title_en,a:"Tanaka ほか",y:2026,proj:"ハエの作業記憶",tags:["ドーパミン","キノコ体"],prog:35,when:"今日"},
-  {t:"前頭前野における作業記憶の門番モデルの再検討",e:"Revisiting gating models of prefrontal working memory",a:"Rossi & Lee",y:2025,proj:"ハエの作業記憶",tags:["計算モデル","前頭前野"],prog:100,when:"昨日"},
-  {t:"レイアウトを保ったPDF翻訳のための中間表現",e:"An intermediate representation for layout-preserving PDF translation",a:"Qi ほか",y:2026,proj:"PT",tags:["PDF解析","機械翻訳"],prog:60,when:"3日前"},
-  {t:"種をまたいだ脳活動の符号化モデル",e:"Cross-species encoding models of brain activity",a:"Ito ほか",y:2024,proj:"修論",tags:["符号化モデル","fMRI"],prog:0,when:"先週"},
-  {t:"文書解析はどこまで解けたのか",e:"How far is document parsing from solved?",a:"Wang ほか",y:2026,proj:"PT",tags:["PDF解析","ベンチマーク"],prog:15,when:"先週"}
+  {t:PAPER.title_ja,e:PAPER.title_en,a:"Tanaka ほか",y:2026,folder:"ハエの作業記憶",tags:["ドーパミン","キノコ体"],prog:35,when:"今日"},
+  {t:"前頭前野における作業記憶の門番モデルの再検討",e:"Revisiting gating models of prefrontal working memory",a:"Rossi & Lee",y:2025,folder:"ハエの作業記憶",tags:["計算モデル","前頭前野"],prog:100,when:"昨日"},
+  {t:"レイアウトを保ったPDF翻訳のための中間表現",e:"An intermediate representation for layout-preserving PDF translation",a:"Qi ほか",y:2026,folder:"PT",tags:["PDF解析","機械翻訳"],prog:60,when:"3日前"},
+  {t:"種をまたいだ脳活動の符号化モデル",e:"Cross-species encoding models of brain activity",a:"Ito ほか",y:2024,folder:"修論",tags:["符号化モデル","fMRI"],prog:0,when:""},
+  {t:"文書解析はどこまで解けたのか",e:"How far is document parsing from solved?",a:"Wang ほか",y:2026,folder:"PT",tags:["PDF解析","ベンチマーク"],prog:15,when:"先週"}
 ];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -401,7 +438,6 @@ function openPaper(){
 $("#drop").addEventListener("click", translate);
 ["dragover","dragleave","drop"].forEach(ev => $("#drop").addEventListener(ev, e => { e.preventDefault(); $("#drop").classList.toggle("over", ev === "dragover"); if (ev === "drop") translate(); }));
 $("#urlform").addEventListener("submit", e => { e.preventDefault(); translate(); });
-$("#recent").innerHTML = LIBRARY.slice(0,3).map(p => `<li><button data-open><span>${p.t}</span><time>${p.when}</time></button></li>`).join("");
 document.addEventListener("click", e => { if (e.target.closest("[data-open]")) openPaper(); });
 
 // 文に通し番号を振る。各文は語の単位に分けてあり、同じ番号の語が原文と訳で対応する（0 は対応なし）
@@ -609,32 +645,80 @@ $(".readmain").addEventListener("wheel", e => {
 function setMini(open){ $("#mini").classList.toggle("open", open); $("#minitoggle").setAttribute("aria-expanded", open); prefs.mini = open; savePrefs(); }
 function renderMini(){
   const q = $("#miniq").value.trim().toLowerCase();
-  $("#minilist").innerHTML = LIBRARY.filter(p => !q || [p.t,p.e,p.a,p.proj,...p.tags].join(" ").toLowerCase().includes(q))
-    .map(p => `<li><button data-open class="${p.t === PAPER.title_ja ? "cur" : ""}"><b>${p.t}</b><small>${p.a}、${p.y}年</small></button></li>`).join("");
+  $("#minilist").innerHTML = LIBRARY.filter(p => !q || [p.t,p.e,p.a,p.folder,...p.tags].join(" ").toLowerCase().includes(q))
+    .sort((a,b) => b.star - a.star)
+    .map(p => `<li><button data-open class="${p.t === PAPER.title_ja ? "cur" : ""}"><b>${p.t}</b><small>${p.star ? "<i>★</i> " : ""}${p.a}、${p.y}年${p.when ? "・" + p.when : ""}</small></button></li>`).join("");
 }
 $("#minitoggle").addEventListener("click", () => setMini(!$("#mini").classList.contains("open")));
 $("#miniq").addEventListener("input", renderMini);
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
-// ライブラリ
-let filter = {kind:"all", val:""};
-const count = (k,v) => LIBRARY.filter(p => k === "proj" ? p.proj === v : p.tags.includes(v)).length;
+// ライブラリ：左は「すべて・最近読んだ・スター・自分のフォルダ」。タグは数が増えるので、探して選ぶ形にして一覧には並べない
+const store = (() => { try { return JSON.parse(localStorage.getItem("pt-lib-1") || "{}"); } catch (e) { return {}; } })();
+let folders = store.folders || [...new Set(LIBRARY.map(p => p.folder))];
+LIBRARY.forEach((p,i) => { p.i = i; p.star = store.star ? !!store.star[i] : i === 0; if (store.folder) p.folder = store.folder[i] || ""; });
+const saveLib = () => { try { localStorage.setItem("pt-lib-1", JSON.stringify({folders, star:LIBRARY.map(p => p.star), folder:LIBRARY.map(p => p.folder)})); } catch (e) {} };
+let filter = {kind:"all", val:"", tags:[]}, naming = false;
+const STAR = `<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
+const inKind = p => filter.kind === "all" || (filter.kind === "recent" ? !!p.when : filter.kind === "star" ? p.star : p.folder === filter.val);
 function renderLib(){
-  const projs = [...new Set(LIBRARY.map(p=>p.proj))], tags = [...new Set(LIBRARY.flatMap(p=>p.tags))];
   const b = (k,v,label,c) => `<button data-f="${k}" data-v="${v}" aria-pressed="${filter.kind===k && filter.val===v}">${label}<span>${c}</span></button>`;
-  $("#f-all").innerHTML = b("all","","すべての論文",LIBRARY.length);
-  $("#f-proj").innerHTML = projs.map(v => b("proj",v,v,count("proj",v))).join("");
-  $("#f-tag").innerHTML = tags.map(v => b("tag",v,v,count("tag",v))).join("");
+  $("#f-top").innerHTML = b("all","","すべての論文",LIBRARY.length) + b("recent","","最近読んだ",LIBRARY.filter(p=>p.when).length) + b("star","","スター付き",LIBRARY.filter(p=>p.star).length);
+  $("#f-folder").innerHTML = folders.map(v => b("folder",v,v,LIBRARY.filter(p=>p.folder===v).length)).join("") + (naming ? `<input id="foldername" placeholder="フォルダの名前" aria-label="フォルダの名前">` : "");
+  if (naming) $("#foldername").focus();
+  const title = {all:"すべての論文", recent:"最近読んだ", star:"スター付き"}[filter.kind] || filter.val;
   const q = $("#q").value.trim().toLowerCase();
-  const list = LIBRARY.filter(p => (filter.kind==="all" || (filter.kind==="proj" ? p.proj===filter.val : p.tags.includes(filter.val)))
-    && (!q || [p.t,p.e,p.a,p.proj,...p.tags].join(" ").toLowerCase().includes(q)));
-  $("#rows").innerHTML = list.length ? list.map(p => `<li><button data-open>
-    <span class="t">${p.t}</span><span class="e">${p.e}</span>
-    <span class="m">${p.a}、${p.y}年 <span class="tag">${p.proj}</span>${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</span>
-    <span class="p">${p.prog===0?"未読":p.prog===100?"読了":p.prog+"%"}<i><b style="width:${p.prog}%"></b></i></span></button></li>`).join("")
-    : `<li class="empty">当てはまる論文がありません。言葉を変えるか、絞り込みを外してください。</li>`;
+  const list = LIBRARY.filter(p => inKind(p) && filter.tags.every(t => p.tags.includes(t))
+    && (!q || [p.t,p.e,p.a,p.folder,...p.tags].join(" ").toLowerCase().includes(q)));
+  $("#libtitle").innerHTML = `${title}<span>${list.length}本</span>`;
+  $("#tagbtn").innerHTML = filter.tags.length ? `タグ <b>${filter.tags.length}</b>` : "タグ";
+  $("#chips").hidden = !filter.tags.length;
+  $("#chips").innerHTML = filter.tags.map(t => `<button data-untag="${t}" title="このタグを外す">${t} ×</button>`).join("") + `<button class="clr" data-untag="*">すべて外す</button>`;
+  $("#rows").innerHTML = list.length ? list.map(p => `<li class="row" draggable="true" data-i="${p.i}">
+    <button class="star" data-star="${p.i}" aria-pressed="${p.star}" aria-label="スター" title="${p.star ? "スターを外す" : "スターを付ける"}">${STAR}</button>
+    <div><button class="open" data-open><span class="t">${p.t}</span><span class="e">${p.e}</span></button>
+      <div class="m">${p.a}、${p.y}年${p.folder ? `<button class="fold" data-f="folder" data-v="${p.folder}">${p.folder}</button>` : ""}${p.tags.map(t=>`<button data-tag="${t}">${t}</button>`).join("")}</div></div>
+    <span class="p">${p.prog===0?"未読":p.prog===100?"読了":p.prog+"%"}${p.when ? "・" + p.when : ""}<i><b style="width:${p.prog}%"></b></i></span>
+    <button class="more" data-more="${p.i}" aria-label="フォルダに入れる" title="フォルダに入れる">⋯</button></li>`).join("")
+    : `<li class="empty">${filter.kind === "folder" && !q && !filter.tags.length ? "このフォルダはまだ空です。論文をここへドラッグするか、論文の「⋯」から入れてください。" : filter.kind === "star" && !q && !filter.tags.length ? "スターを付けた論文がここに並びます。" : "当てはまる論文がありません。言葉を変えるか、絞り込みを外してください。"}</li>`;
 }
-document.addEventListener("click", e => { const f = e.target.closest("[data-f]"); if (f) { filter = {kind:f.dataset.f, val:f.dataset.v}; renderLib(); } });
+function renderTags(){   // よく使う順。数が増えても、探して選べる
+  const q = $("#tagq").value.trim().toLowerCase(), n = {};
+  LIBRARY.forEach(p => p.tags.forEach(t => n[t] = (n[t] || 0) + 1));
+  const all = Object.keys(n).filter(t => !q || t.toLowerCase().includes(q)).sort((a,b) => n[b] - n[a] || a.localeCompare(b, "ja"));
+  $("#taglist").innerHTML = all.length ? all.map(t => `<button role="menuitemcheckbox" data-picktag="${t}" aria-checked="${filter.tags.includes(t)}">${t}<span>${n[t]}</span></button>`).join("") : `<div class="none">当てはまるタグがありません。</div>`;
+}
+function toggleTag(t){ filter.tags = filter.tags.includes(t) ? filter.tags.filter(x => x !== t) : [...filter.tags, t]; renderLib(); renderTags(); }
+function setFolder(i, name){ LIBRARY[i].folder = name; saveLib(); renderLib(); toast(name ? `「${name}」に入れました` : "フォルダから出しました"); }
+function closeMenus(){ $$(".li-more").forEach(m => m.remove()); $("#tagmenu").hidden = true; $("#tagbtn").setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", e => {
+  const t = e.target, hit = sel => t.closest(sel);
+  if (hit("#tagbtn")) { const open = $("#tagmenu").hidden; closeMenus(); $("#tagmenu").hidden = !open; $("#tagbtn").setAttribute("aria-expanded", open); if (open) { $("#tagq").value = ""; renderTags(); $("#tagq").focus(); } return; }
+  if (hit("[data-picktag]")) return toggleTag(hit("[data-picktag]").dataset.picktag);
+  if (hit("#tagmenu")) return;
+  if (hit("[data-more]")) { const li = hit("li.row"), had = li.querySelector(".li-more"), i = +hit("[data-more]").dataset.more; closeMenus(); if (had) return;
+    li.insertAdjacentHTML("beforeend", `<div class="menu li-more" role="menu"><h3>フォルダ</h3>${folders.map(f => `<button role="menuitemradio" data-put="${i}" data-v="${f}" aria-checked="${LIBRARY[i].folder===f}">${f}</button>`).join("")}<button role="menuitemradio" data-put="${i}" data-v="" aria-checked="${!LIBRARY[i].folder}">フォルダに入れない</button></div>`); return; }
+  if (hit("[data-put]")) { const b = hit("[data-put]"); closeMenus(); return setFolder(+b.dataset.put, b.dataset.v); }
+  closeMenus();
+  if (hit("[data-star]")) { const p = LIBRARY[+hit("[data-star]").dataset.star]; p.star = !p.star; saveLib(); renderLib(); renderMini(); return; }
+  if (hit("[data-tag]")) { const v = hit("[data-tag]").dataset.tag; if (!filter.tags.includes(v)) toggleTag(v); return; }
+  if (hit("[data-untag]")) { const v = hit("[data-untag]").dataset.untag; filter.tags = v === "*" ? [] : filter.tags.filter(x => x !== v); return renderLib(); }
+  if (hit("#newfolder")) { naming = true; return renderLib(); }
+  const f = hit("[data-f]"); if (f) { filter.kind = f.dataset.f; filter.val = f.dataset.v; renderLib(); }
+});
+$("#tagq").addEventListener("input", renderTags);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeMenus(); if (naming) { naming = false; renderLib(); } }
+  if (e.key === "Enter" && e.target.id === "foldername") { const v = e.target.value.trim(); naming = false;
+    if (v && !folders.includes(v)) { folders.push(v); filter.kind = "folder"; filter.val = v; saveLib(); } renderLib(); }
+});
+document.addEventListener("focusout", e => { if (e.target.id === "foldername" && naming) { naming = false; setTimeout(renderLib); } });
+// 論文をフォルダへドラッグして入れる
+let dragI = null;
+document.addEventListener("dragstart", e => { const li = e.target.closest && e.target.closest("li.row"); if (!li) return; dragI = +li.dataset.i; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", LIBRARY[dragI].t); });
+document.addEventListener("dragend", () => { dragI = null; $$(".dragging,.over").forEach(x => x.classList.remove("dragging","over")); });
+document.addEventListener("dragover", e => { const b = dragI !== null && e.target.closest('[data-f="folder"]'); $$(".side .over").forEach(x => x !== b && x.classList.remove("over")); if (b && b.closest(".side")) { e.preventDefault(); b.classList.add("over"); } });
+document.addEventListener("drop", e => { const b = dragI !== null && e.target.closest('.side [data-f="folder"]'); if (b) { e.preventDefault(); setFolder(dragI, b.dataset.v); } });
 $("#q").addEventListener("input", renderLib);
 renderLib();
 go("home");
