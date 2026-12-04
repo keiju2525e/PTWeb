@@ -182,7 +182,7 @@ body.resizing{cursor:col-resize;user-select:none}
 .side button:hover{background:rgba(255,255,255,.6)}
 .side button[aria-pressed="true"]{background:var(--paper);font-weight:500}
 .side button.over{outline:2px solid var(--blue);background:var(--blue-soft)}
-.side button span{color:var(--quiet);font-size:12px;font-weight:400}
+.side button span{flex:none;white-space:nowrap;color:var(--quiet);font-size:12px;font-weight:400}
 .side .fh{display:flex;align-items:center;justify-content:space-between;margin:20px 0 6px 10px}
 .side .fh h2{margin:0}
 .side .fh button{width:26px;height:26px;padding:0;justify-content:center;color:var(--quiet);font-size:17px;line-height:1}
@@ -225,6 +225,24 @@ body.resizing{cursor:col-resize;user-select:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px;font-size:13px}
 .chips button{background:var(--blue-soft);color:var(--blue);border:0;border-radius:14px;padding:3px 10px}
 .chips button.clr{background:none;color:var(--quiet)}
+.side .fr{display:flex;align-items:center}
+.side .fr .sub{flex:none;width:24px;height:26px;padding:0;justify-content:center;color:var(--quiet);font-size:15px;visibility:hidden}
+.side .fr:hover .sub,.side .fr .sub:focus-visible{visibility:visible}
+.side button .pm{color:var(--blue);margin-right:6px}
+.side button i{font-style:normal;color:var(--blue);margin-right:6px;font-size:11px}
+.rows .m .proj{background:none;border:1px solid #b9c9ee;color:var(--blue)}
+.pj{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13.5px}
+.pj label{display:block;font-size:12px;color:var(--quiet);margin-bottom:6px}
+.pj textarea,.pj input[type=text]{display:block;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--desk);font:inherit;line-height:1.7;resize:vertical}
+.pj input[type=text]{height:36px;margin-bottom:12px}
+.pj .chk{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--ink);font-size:13px}
+.pj .acts{display:flex;gap:8px;margin-top:12px}
+.subh{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;font-size:13px;font-weight:500;color:var(--quiet)}
+.rows.cand{border-style:dashed;margin-bottom:6px}
+.rows.cand li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 16px}
+.rows.cand .why{font-size:12.5px;color:var(--blue)}
+.rows.cand .acts{display:flex;gap:6px}
+.f2p{margin-bottom:14px}
 .libtitle{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:17px;font-weight:600}
 .libtitle span{font-size:13px;font-weight:400;color:var(--quiet)}
 .rows .t{font-family:var(--ja);font-weight:600;font-size:15.5px;line-height:1.5}
@@ -348,6 +366,8 @@ body.resizing{cursor:col-resize;user-select:none}
     <div id="f-top"></div>
     <div class="fh"><h2>フォルダ</h2><button id="newfolder" title="フォルダを作る" aria-label="フォルダを作る">＋</button></div>
     <div id="f-folder"></div>
+    <div class="fh"><h2>プロジェクト</h2><button id="newproject" title="プロジェクトを作る" aria-label="プロジェクトを作る">＋</button></div>
+    <div id="f-project"></div>
   </aside>
   <section class="main">
     <h1 class="libtitle" id="libtitle"></h1>
@@ -363,6 +383,7 @@ body.resizing{cursor:col-resize;user-select:none}
       <button class="btn small" data-go="home">論文を追加</button>
     </div>
     <div class="chips" id="chips" hidden></div>
+    <div id="pjpanel"></div>
     <ul class="rows" id="rows"></ul>
   </section>
 </main>
@@ -407,7 +428,7 @@ const LIBRARY = [
   {t:"前頭前野における作業記憶の門番モデルの再検討",e:"Revisiting gating models of prefrontal working memory",a:"Rossi & Lee",y:2025,folder:"ハエの作業記憶",tags:["計算モデル","前頭前野"],prog:100,when:"昨日"},
   {t:"レイアウトを保ったPDF翻訳のための中間表現",e:"An intermediate representation for layout-preserving PDF translation",a:"Qi ほか",y:2026,folder:"PT",tags:["PDF解析","機械翻訳"],prog:60,when:"3日前"},
   {t:"種をまたいだ脳活動の符号化モデル",e:"Cross-species encoding models of brain activity",a:"Ito ほか",y:2024,folder:"修論",tags:["符号化モデル","fMRI"],prog:0,when:""},
-  {t:"文書解析はどこまで解けたのか",e:"How far is document parsing from solved?",a:"Wang ほか",y:2026,folder:"PT",tags:["PDF解析","ベンチマーク"],prog:15,when:"先週"}
+  {t:"文書解析はどこまで解けたのか",e:"How far is document parsing from solved?",a:"Wang ほか",y:2026,folder:"PT/PDF解析",tags:["PDF解析","ベンチマーク"],prog:15,when:"先週"}
 ];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -653,34 +674,69 @@ $("#minitoggle").addEventListener("click", () => setMini(!$("#mini").classList.c
 $("#miniq").addEventListener("input", renderMini);
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
-// ライブラリ：左は「すべて・最近読んだ・スター・自分のフォルダ」。タグは数が増えるので、探して選ぶ形にして一覧には並べない
-const store = (() => { try { return JSON.parse(localStorage.getItem("pt-lib-1") || "{}"); } catch (e) { return {}; } })();
-let folders = store.folders || [...new Set(LIBRARY.map(p => p.folder))];
+// ライブラリ。フォルダ＝自分で作る置き場所（階層あり、1本は1か所、勝手に変わらない）。
+// プロジェクト＝説明文に合う論文の集まり（候補を出し、自分が確定する。論文の場所は動かさない）。タグは探して選ぶ
+const store = (() => { try { return JSON.parse(localStorage.getItem("pt-lib-2") || "{}"); } catch (e) { return {}; } })();
+let folders = store.folders || ["ハエの作業記憶","PT","PT/PDF解析","修論"];
+let projects = store.projects || [
+  {name:"ドーパミンと記憶の更新", desc:"ドーパミンが作業記憶の更新をどう制御するか。計算モデルも含む。", auto:false, yes:[0], no:[]},
+  {name:"PTの技術調査", desc:"PDF解析と機械翻訳。レイアウトを保った翻訳に使える手法とベンチマーク。", auto:false, yes:[2], no:[]}];
 LIBRARY.forEach((p,i) => { p.i = i; p.star = store.star ? !!store.star[i] : i === 0; if (store.folder) p.folder = store.folder[i] || ""; });
-const saveLib = () => { try { localStorage.setItem("pt-lib-1", JSON.stringify({folders, star:LIBRARY.map(p => p.star), folder:LIBRARY.map(p => p.folder)})); } catch (e) {} };
-let filter = {kind:"all", val:"", tags:[]}, naming = false;
+const saveLib = () => { try { localStorage.setItem("pt-lib-2", JSON.stringify({folders, projects, star:LIBRARY.map(p => p.star), folder:LIBRARY.map(p => p.folder)})); } catch (e) {} };
+let filter = {kind:"all", val:"", tags:[]}, naming = null, draft = null;
 const STAR = `<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
-const inKind = p => filter.kind === "all" || (filter.kind === "recent" ? !!p.when : filter.kind === "star" ? p.star : p.folder === filter.val);
+const leaf = f => f.split("/").pop(), depth = f => f.split("/").length - 1;
+const inFolder = (p, f) => p.folder === f || p.folder.startsWith(f + "/");
+const proj = name => projects.find(x => x.name === name);
+// 説明文と論文の近さ（ダミー）：説明に出てくるタグや言葉が、論文のタグか題名にあるか
+function why(p, pj){
+  const t = p.tags.find(t => pj.desc.includes(t)); if (t) return t;
+  return (pj.desc.match(/[゠-ヿー]{3,}|[一-鿿]{2,}/g) || []).find(w => p.t.includes(w));
+}
+function candidates(pj){
+  const c = LIBRARY.filter(p => !pj.yes.includes(p.i) && !pj.no.includes(p.i) && why(p, pj));
+  if (pj.auto && c.length) { c.forEach(p => pj.yes.push(p.i)); saveLib(); return []; }
+  return c;
+}
+const inKind = p => filter.kind === "all" || (filter.kind === "recent" ? !!p.when : filter.kind === "star" ? p.star : filter.kind === "project" ? proj(filter.val).yes.includes(p.i) : inFolder(p, filter.val));
+const esc = v => v.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function renderLib(){
   const b = (k,v,label,c) => `<button data-f="${k}" data-v="${v}" aria-pressed="${filter.kind===k && filter.val===v}">${label}<span>${c}</span></button>`;
+  const nameBox = `<input id="foldername" placeholder="フォルダの名前" aria-label="フォルダの名前">`;
   $("#f-top").innerHTML = b("all","","すべての論文",LIBRARY.length) + b("recent","","最近読んだ",LIBRARY.filter(p=>p.when).length) + b("star","","スター付き",LIBRARY.filter(p=>p.star).length);
-  $("#f-folder").innerHTML = folders.map(v => b("folder",v,v,LIBRARY.filter(p=>p.folder===v).length)).join("") + (naming ? `<input id="foldername" placeholder="フォルダの名前" aria-label="フォルダの名前">` : "");
-  if (naming) $("#foldername").focus();
-  const title = {all:"すべての論文", recent:"最近読んだ", star:"スター付き"}[filter.kind] || filter.val;
+  $("#f-folder").innerHTML = [...folders].sort().map(f => `<div class="fr" style="padding-left:${depth(f)*14}px">${b("folder",f,leaf(f),LIBRARY.filter(p=>inFolder(p,f)).length)}<button class="sub" data-sub="${f}" title="この中にフォルダを作る" aria-label="${leaf(f)}の中にフォルダを作る">＋</button></div>${naming === f ? `<div style="padding-left:${(depth(f)+1)*14}px">${nameBox}</div>` : ""}`).join("") + (naming === "" ? nameBox : "");
+  $("#f-project").innerHTML = projects.map(pj => { const c = candidates(pj).length; return b("project",pj.name,pj.name,(c ? `<i title="候補が${c}本あります">候補${c}</i>` : "") + pj.yes.length); }).join("");
+  if (naming !== null) $("#foldername").focus();
+  const NP = filter.kind === "newproject", pj = filter.kind === "project" ? proj(filter.val) : null;
+  const title = NP ? "プロジェクトを作る" : {all:"すべての論文", recent:"最近読んだ", star:"スター付き", folder:filter.val.split("/").join(" › ")}[filter.kind] || filter.val;
   const q = $("#q").value.trim().toLowerCase();
-  const list = LIBRARY.filter(p => inKind(p) && filter.tags.every(t => p.tags.includes(t))
+  const list = NP ? [] : LIBRARY.filter(p => inKind(p) && filter.tags.every(t => p.tags.includes(t))
     && (!q || [p.t,p.e,p.a,p.folder,...p.tags].join(" ").toLowerCase().includes(q)));
-  $("#libtitle").innerHTML = `${title}<span>${list.length}本</span>`;
+  $("#libtitle").innerHTML = NP ? title : `${title}<span>${list.length}本</span>`;
+  $(".mainhead").hidden = NP; $("#rows").hidden = NP;
   $("#tagbtn").innerHTML = filter.tags.length ? `タグ <b>${filter.tags.length}</b>` : "タグ";
-  $("#chips").hidden = !filter.tags.length;
+  $("#chips").hidden = NP || !filter.tags.length;
   $("#chips").innerHTML = filter.tags.map(t => `<button data-untag="${t}" title="このタグを外す">${t} ×</button>`).join("") + `<button class="clr" data-untag="*">すべて外す</button>`;
+  // プロジェクトの説明と候補、フォルダからプロジェクトを作る入口
+  let panel = "";
+  if (NP) panel = `<div class="pj"><label for="npname">名前</label><input type="text" id="npname" value="${esc(draft.name)}">
+    <label for="npdesc">何についてのプロジェクトか。この説明に近い論文が、候補として集まります</label><textarea id="npdesc" rows="3" placeholder="例：ドーパミンが作業記憶の更新をどう制御するか">${esc(draft.desc)}</textarea>
+    <div class="acts"><button class="btn small" id="npmake">プロジェクトを作る</button><button class="btn small ghost" id="npcancel">やめる</button></div></div>`;
+  else if (pj) { const c = candidates(pj);
+    panel = `<div class="pj"><label for="pjdesc">このプロジェクトの説明。近い論文が候補として集まります</label><textarea id="pjdesc" rows="2">${esc(pj.desc)}</textarea>
+      <label class="chk"><input type="checkbox" id="pjauto" ${pj.auto ? "checked" : ""}> 候補を確認せずに入れる</label></div>`
+      + (c.length ? `<h2 class="subh">候補<span>${c.length}本</span></h2><ul class="rows cand">${c.map(p => `<li><div><span class="t">${p.t}</span><span class="e">${p.e}</span><span class="why">説明の「${why(p,pj)}」に近い</span></div>
+        <div class="acts"><button class="btn small" data-yes="${p.i}">入れる</button><button class="btn small ghost" data-no="${p.i}">違う</button></div></li>`).join("")}</ul>` : "")
+      + `<h2 class="subh">入っている論文</h2>`; }
+  else if (filter.kind === "folder") panel = `<button class="btn small ghost f2p" id="f2p">このフォルダを元にプロジェクトを作る</button>`;
+  $("#pjpanel").innerHTML = panel;
   $("#rows").innerHTML = list.length ? list.map(p => `<li class="row" draggable="true" data-i="${p.i}">
     <button class="star" data-star="${p.i}" aria-pressed="${p.star}" aria-label="スター" title="${p.star ? "スターを外す" : "スターを付ける"}">${STAR}</button>
     <div><button class="open" data-open><span class="t">${p.t}</span><span class="e">${p.e}</span></button>
-      <div class="m">${p.a}、${p.y}年${p.folder ? `<button class="fold" data-f="folder" data-v="${p.folder}">${p.folder}</button>` : ""}${p.tags.map(t=>`<button data-tag="${t}">${t}</button>`).join("")}</div></div>
+      <div class="m">${p.a}、${p.y}年${p.folder ? `<button class="fold" data-f="folder" data-v="${p.folder}" title="フォルダ：${p.folder.split("/").join(" › ")}">${leaf(p.folder)}</button>` : ""}${projects.filter(x => x.yes.includes(p.i)).map(x => `<button class="proj" data-f="project" data-v="${x.name}" title="プロジェクト">${x.name}</button>`).join("")}${p.tags.map(t=>`<button data-tag="${t}">${t}</button>`).join("")}</div></div>
     <span class="p">${p.prog===0?"未読":p.prog===100?"読了":p.prog+"%"}${p.when ? "・" + p.when : ""}<i><b style="width:${p.prog}%"></b></i></span>
-    <button class="more" data-more="${p.i}" aria-label="フォルダに入れる" title="フォルダに入れる">⋯</button></li>`).join("")
-    : `<li class="empty">${filter.kind === "folder" && !q && !filter.tags.length ? "このフォルダはまだ空です。論文をここへドラッグするか、論文の「⋯」から入れてください。" : filter.kind === "star" && !q && !filter.tags.length ? "スターを付けた論文がここに並びます。" : "当てはまる論文がありません。言葉を変えるか、絞り込みを外してください。"}</li>`;
+    <button class="more" data-more="${p.i}" aria-label="フォルダとプロジェクト" title="フォルダとプロジェクト">⋯</button></li>`).join("")
+    : `<li class="empty">${q || filter.tags.length ? "当てはまる論文がありません。言葉を変えるか、絞り込みを外してください。" : filter.kind === "folder" ? "このフォルダはまだ空です。論文をここへドラッグするか、論文の「⋯」から入れてください。" : filter.kind === "project" ? "まだ入っている論文がありません。候補から入れるか、論文の「⋯」から入れてください。" : filter.kind === "star" ? "スターを付けた論文がここに並びます。" : "当てはまる論文がありません。"}</li>`;
 }
 function renderTags(){   // よく使う順。数が増えても、探して選べる
   const q = $("#tagq").value.trim().toLowerCase(), n = {};
@@ -689,7 +745,9 @@ function renderTags(){   // よく使う順。数が増えても、探して選�
   $("#taglist").innerHTML = all.length ? all.map(t => `<button role="menuitemcheckbox" data-picktag="${t}" aria-checked="${filter.tags.includes(t)}">${t}<span>${n[t]}</span></button>`).join("") : `<div class="none">当てはまるタグがありません。</div>`;
 }
 function toggleTag(t){ filter.tags = filter.tags.includes(t) ? filter.tags.filter(x => x !== t) : [...filter.tags, t]; renderLib(); renderTags(); }
-function setFolder(i, name){ LIBRARY[i].folder = name; saveLib(); renderLib(); toast(name ? `「${name}」に入れました` : "フォルダから出しました"); }
+function setFolder(i, name){ LIBRARY[i].folder = name; saveLib(); renderLib(); toast(name ? `「${leaf(name)}」に入れました` : "フォルダから出しました"); }
+// プロジェクトに入れる・外す。外したものは覚えておき、候補に二度と出さない
+function setProject(i, pj, on){ pj.yes = pj.yes.filter(x => x !== i); pj.no = pj.no.filter(x => x !== i); (on ? pj.yes : pj.no).push(i); saveLib(); renderLib(); }
 function closeMenus(){ $$(".li-more").forEach(m => m.remove()); $("#tagmenu").hidden = true; $("#tagbtn").setAttribute("aria-expanded", "false"); }
 document.addEventListener("click", e => {
   const t = e.target, hit = sel => t.closest(sel);
@@ -697,28 +755,47 @@ document.addEventListener("click", e => {
   if (hit("[data-picktag]")) return toggleTag(hit("[data-picktag]").dataset.picktag);
   if (hit("#tagmenu")) return;
   if (hit("[data-more]")) { const li = hit("li.row"), had = li.querySelector(".li-more"), i = +hit("[data-more]").dataset.more; closeMenus(); if (had) return;
-    li.insertAdjacentHTML("beforeend", `<div class="menu li-more" role="menu"><h3>フォルダ</h3>${folders.map(f => `<button role="menuitemradio" data-put="${i}" data-v="${f}" aria-checked="${LIBRARY[i].folder===f}">${f}</button>`).join("")}<button role="menuitemradio" data-put="${i}" data-v="" aria-checked="${!LIBRARY[i].folder}">フォルダに入れない</button></div>`); return; }
+    li.insertAdjacentHTML("beforeend", `<div class="menu li-more" role="menu"><h3>フォルダ（1つ）</h3>${[...folders].sort().map(f => `<button role="menuitemradio" data-put="${i}" data-v="${f}" aria-checked="${LIBRARY[i].folder===f}" style="padding-left:${8+depth(f)*14}px">${leaf(f)}</button>`).join("")}<button role="menuitemradio" data-put="${i}" data-v="" aria-checked="${!LIBRARY[i].folder}">フォルダに入れない</button>
+      <h3>プロジェクト（いくつでも）</h3>${projects.map(x => `<button role="menuitemcheckbox" data-pput="${i}" data-v="${x.name}" aria-checked="${x.yes.includes(i)}">${x.name}</button>`).join("")}</div>`); return; }
   if (hit("[data-put]")) { const b = hit("[data-put]"); closeMenus(); return setFolder(+b.dataset.put, b.dataset.v); }
+  if (hit("[data-pput]")) { const b = hit("[data-pput]"), pj = proj(b.dataset.v), i = +b.dataset.pput, on = !pj.yes.includes(i); closeMenus(); setProject(i, pj, on); return toast(on ? `「${pj.name}」に入れました` : `「${pj.name}」から外しました`); }
   closeMenus();
+  if (hit("[data-yes]")) return setProject(+hit("[data-yes]").dataset.yes, proj(filter.val), true);
+  if (hit("[data-no]")) { setProject(+hit("[data-no]").dataset.no, proj(filter.val), false); return toast("この論文は、このプロジェクトの候補にもう出しません"); }
   if (hit("[data-star]")) { const p = LIBRARY[+hit("[data-star]").dataset.star]; p.star = !p.star; saveLib(); renderLib(); renderMini(); return; }
   if (hit("[data-tag]")) { const v = hit("[data-tag]").dataset.tag; if (!filter.tags.includes(v)) toggleTag(v); return; }
   if (hit("[data-untag]")) { const v = hit("[data-untag]").dataset.untag; filter.tags = v === "*" ? [] : filter.tags.filter(x => x !== v); return renderLib(); }
-  if (hit("#newfolder")) { naming = true; return renderLib(); }
+  if (hit("#newfolder")) { naming = ""; return renderLib(); }
+  if (hit("[data-sub]")) { naming = hit("[data-sub]").dataset.sub; return renderLib(); }
+  if (hit("#newproject")) { draft = {name:"", desc:"", yes:[], back:{...filter}}; filter.kind = "newproject"; renderLib(); return $("#npname").focus(); }
+  if (hit("#f2p")) { const ps = LIBRARY.filter(p => inFolder(p, filter.val)), n = {}; ps.forEach(p => p.tags.forEach(t => n[t] = (n[t]||0)+1));
+    const top = Object.keys(n).sort((a,b) => n[b]-n[a]).slice(0,3);
+    draft = {name:leaf(filter.val), desc: top.length ? top.join("、") + " に関する論文。" : "", yes:ps.map(p => p.i), back:{...filter}}; filter.kind = "newproject"; renderLib(); return $("#npdesc").focus(); }
+  if (hit("#npcancel")) { Object.assign(filter, draft.back); draft = null; return renderLib(); }
+  if (hit("#npmake")) { let name = $("#npname").value.trim(); const desc = $("#npdesc").value.trim(); if (!name) return $("#npname").focus();
+    while (proj(name)) name += "（2）";
+    projects.push({name, desc, auto:false, yes:draft.yes, no:[]}); draft = null; filter.kind = "project"; filter.val = name; saveLib(); return renderLib(); }
   const f = hit("[data-f]"); if (f) { filter.kind = f.dataset.f; filter.val = f.dataset.v; renderLib(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "pjdesc") { proj(filter.val).desc = e.target.value.trim(); saveLib(); renderLib(); }
+  if (e.target.id === "pjauto") { proj(filter.val).auto = e.target.checked; saveLib(); renderLib(); if (e.target.checked) toast("これからは、近い論文が自動で入ります"); }
 });
 $("#tagq").addEventListener("input", renderTags);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeMenus(); if (naming) { naming = false; renderLib(); } }
-  if (e.key === "Enter" && e.target.id === "foldername") { const v = e.target.value.trim(); naming = false;
-    if (v && !folders.includes(v)) { folders.push(v); filter.kind = "folder"; filter.val = v; saveLib(); } renderLib(); }
+  if (e.key === "Escape") { closeMenus(); if (naming !== null) { naming = null; renderLib(); } }
+  if (e.key === "Enter" && e.target.id === "foldername") { const v = e.target.value.trim().replace(/\//g, "／"), path = naming ? naming + "/" + v : v; naming = null;
+    if (v && !folders.includes(path)) { folders.push(path); filter.kind = "folder"; filter.val = path; saveLib(); } renderLib(); }
 });
-document.addEventListener("focusout", e => { if (e.target.id === "foldername" && naming) { naming = false; setTimeout(renderLib); } });
-// 論文をフォルダへドラッグして入れる
+document.addEventListener("focusout", e => { if (e.target.id === "foldername" && naming !== null) { naming = null; setTimeout(renderLib); } });
+// 論文をフォルダやプロジェクトへドラッグして入れる
 let dragI = null;
+const dropSel = '.side [data-f="folder"],.side [data-f="project"]';
 document.addEventListener("dragstart", e => { const li = e.target.closest && e.target.closest("li.row"); if (!li) return; dragI = +li.dataset.i; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", LIBRARY[dragI].t); });
 document.addEventListener("dragend", () => { dragI = null; $$(".dragging,.over").forEach(x => x.classList.remove("dragging","over")); });
-document.addEventListener("dragover", e => { const b = dragI !== null && e.target.closest('[data-f="folder"]'); $$(".side .over").forEach(x => x !== b && x.classList.remove("over")); if (b && b.closest(".side")) { e.preventDefault(); b.classList.add("over"); } });
-document.addEventListener("drop", e => { const b = dragI !== null && e.target.closest('.side [data-f="folder"]'); if (b) { e.preventDefault(); setFolder(dragI, b.dataset.v); } });
+document.addEventListener("dragover", e => { const b = dragI !== null && e.target.closest(dropSel); $$(".side .over").forEach(x => x !== b && x.classList.remove("over")); if (b) { e.preventDefault(); b.classList.add("over"); } });
+document.addEventListener("drop", e => { const b = dragI !== null && e.target.closest(dropSel); if (!b) return; e.preventDefault();
+  if (b.dataset.f === "folder") setFolder(dragI, b.dataset.v); else { setProject(dragI, proj(b.dataset.v), true); toast(`「${b.dataset.v}」に入れました`); } });
 $("#q").addEventListener("input", renderLib);
 renderLib();
 go("home");
