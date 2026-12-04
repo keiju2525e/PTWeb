@@ -104,12 +104,19 @@ button{cursor:pointer}
 /* 読む画面の左：しまっておけるライブラリ */
 .readwrap{display:flex;align-items:flex-start}
 .readmain{flex:1;min-width:0}
-.mini{position:sticky;top:104px;flex:none;width:44px;height:calc(100vh - 104px);border-right:1px solid var(--line);background:var(--paper);overflow:hidden;font-size:13px}
-.mini.open{width:264px;overflow-y:auto}
-.mini .mhead{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 12px;background:none;border:0;color:var(--quiet);font-weight:500;white-space:nowrap}
-.mini .mhead:hover{color:var(--ink)}
-.mini .mhead svg{flex:none}
-.mini:not(.open) .mhead span,.mini:not(.open) ul,.mini:not(.open) input{display:none}
+/* 横のパネル（読む画面のライブラリと目次、ライブラリ画面の左）。右端の線をドラッグで幅を変え、細くしすぎるとしまう。しまう印は見出しの右端 */
+.panel{--pw:220px;position:sticky;top:104px;z-index:5;flex:none;width:var(--pw);height:calc(100vh - 104px);display:flex;flex-direction:column;background:var(--paper);font-size:13px}
+.panel.shut{width:40px}
+.phead{flex:none;display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 9px 0 14px;color:var(--quiet);font-weight:500;white-space:nowrap;overflow:hidden}
+.pfold{flex:none;width:26px;height:26px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:var(--quiet)}
+.pfold:hover{background:var(--desk);color:var(--ink)}
+.panel.shut .phead{padding:0 7px}
+.panel.shut .plabel,.panel.shut .pbody{display:none}
+.panel.shut .pfold svg{transform:rotate(180deg)}
+.pbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+.pline{position:absolute;top:0;bottom:0;right:0;width:7px;cursor:col-resize;touch-action:none;z-index:6}
+.pline::after{content:"";position:absolute;top:0;bottom:0;right:0;width:1px;background:var(--line)}
+.pline:hover::after,.pline.drag::after{width:2px;background:#7f8da5}
 .mini input{display:block;width:calc(100% - 24px);margin:0 12px 8px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--desk)}
 .mini ul{list-style:none;margin:0;padding:0 6px 20px}
 .mini li button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px;border-radius:6px;line-height:1.5}
@@ -123,10 +130,9 @@ button{cursor:pointer}
 .sizebtn button:first-child{font-size:12px} .sizebtn button:last-child{font-size:16px;line-height:1}
 
 /* 読みやすい表示 */
-.flow{--tocw:180px;--w:680px;--split:50%;--fs:1;display:grid;grid-template-columns:var(--tocw) minmax(0,1fr);gap:32px;padding:36px 20px 120px}
-.flow.notoc{--tocw:30px}
+.flow{--w:680px;--split:50%;--fs:1;padding:36px 20px 120px}
 .stage{position:relative;min-width:0}
-.flow .stage{width:var(--w);max-width:100%;justify-self:center}
+.flow .stage{width:var(--w);max-width:100%;margin:0 auto}
 .flow.bi .stage{width:100%}
 .grip{position:absolute;top:0;bottom:0;right:-14px;width:14px;cursor:col-resize;touch-action:none}
 .grip::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;border-radius:1px;background:transparent;transition:background .15s}
@@ -134,18 +140,10 @@ button{cursor:pointer}
 .grip.l{right:auto;left:-14px}
 .grip.mid{display:none;right:auto;left:calc(var(--split) - 10px);width:20px}
 .grip.mid::after{left:9px}
-.grip.mid::before{content:"";position:sticky;top:50vh;display:block;width:4px;height:44px;margin:0 auto;border-radius:2px;background:#c3cad6}
-.grip.mid:hover::before,.grip.mid.drag::before{background:#7f8da5}
 .flow.bi .grip.mid,.pair:not(.one) .grip.mid{display:block}
 .flow.bi .grip.edge,.pair:not(.one) .grip.edge{display:none}
 body.resizing{cursor:col-resize;user-select:none}
-.toc{position:sticky;top:120px;align-self:start;font-size:13px}
-.tocbtn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;margin-bottom:8px;color:var(--quiet);font-weight:500;font-size:13px}
-.tocbtn:hover{color:var(--ink)}
-.tocbtn .arw{width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
-.flow.notoc .tocbtn .lbl,.flow.notoc #toc{display:none}
-.flow.notoc .tocbtn{width:30px;height:30px;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-.flow.notoc .tocbtn .arw{transform:rotate(225deg);margin-left:-3px}
+#toc{padding:4px 12px 20px 14px}
 .toc a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--quiet);text-decoration:none}
 .toc a:hover{color:var(--ink);border-color:var(--ink)}
 .art{background:var(--paper);padding:48px 56px;border-radius:4px;box-shadow:0 1px 2px rgba(28,35,48,.08)}
@@ -174,13 +172,16 @@ body.resizing{cursor:col-resize;user-select:none}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:50}
 
 /* ライブラリ */
-.lib{display:grid;grid-template-columns:220px 1fr;max-width:1180px;margin:0 auto;min-height:calc(100vh - 52px)}
-.side{padding:24px 16px;border-right:1px solid var(--line);font-size:14px}
+.lib{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto;min-height:calc(100vh - 52px)}
+.lib .panel{top:52px;height:calc(100vh - 52px);background:none}
+.side{padding:4px 8px 24px;font-size:14px}
+.main{flex:1;min-width:0}
 .side h2{font-size:12px;font-weight:500;color:var(--quiet);margin:20px 0 6px 10px}
 .side h2:first-child{margin-top:0}
 .side button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px}
 .side button:hover{background:rgba(255,255,255,.6)}
 .side button[aria-pressed="true"]{background:var(--paper);font-weight:500}
+.side button[data-f]{min-width:0} .side button[data-f]{overflow:hidden}
 .side button.over{outline:2px solid var(--blue);background:var(--blue-soft)}
 .side button span{flex:none;white-space:nowrap;color:var(--quiet);font-size:12px;font-weight:400}
 .side .fh{display:flex;align-items:center;justify-content:space-between;margin:20px 0 6px 10px}
@@ -258,17 +259,17 @@ body.resizing{cursor:col-resize;user-select:none}
   .pair{padding:12px 8px 60px}
   .pair .stage,.pair.one .stage{width:auto}
   .pcols{gap:6px;grid-template-columns:1fr 1fr}
-  .mini{display:none}
-  .flow{grid-template-columns:1fr;padding:0 0 100px} .toc{display:none}
+  #mini,#tocp{display:none}
+  .flow{padding:0 0 100px}
   .art{padding:28px 20px;border-radius:0;box-shadow:none}
   .art p{font-size:16px}
-  .flow,.flow.bi{grid-template-columns:1fr;gap:0;width:auto} .flow .stage{width:auto}
+  .flow .stage{width:auto}
   .grip{display:none}
   .art.duo{grid-template-columns:1fr 1fr;gap:0 2px}
   .art.duo .cell{padding:0 12px}
   .art.duo .cell p{font-size:13.5px;line-height:1.75}
   .art.duo .cell h1{font-size:17px}
-  .lib{grid-template-columns:1fr} .side{border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  .lib{display:block} .lib .panel,.lib .panel.shut{position:static;width:auto;height:auto;border-bottom:1px solid var(--line)} .lib .pline{display:none}
   .rows .p{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -327,14 +328,19 @@ body.resizing{cursor:col-resize;user-select:none}
   </div>
 
   <div class="readwrap">
-  <aside class="mini" id="mini" aria-label="ライブラリ">
-    <button class="mhead" id="minitoggle" aria-expanded="false" title="ライブラリを開く・しまう">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3v12M7 3v12M11 4l3.5 10.5"/></svg>
-      <span>ライブラリ</span>
-    </button>
-    <input id="miniq" type="search" placeholder="探す" aria-label="ライブラリを探す">
-    <ul id="minilist"></ul>
+  <aside class="panel mini" id="mini" aria-label="ライブラリ">
+    <div class="phead"><span class="plabel">ライブラリ</span><button class="pfold" data-fold="mini" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="pbody">
+      <input id="miniq" type="search" placeholder="探す" aria-label="ライブラリを探す">
+      <ul id="minilist"></ul>
+    </div>
+    <div class="pline" data-line="mini" title="ドラッグで幅を変える。細くするとしまう"></div>
   </aside>
+  <nav class="panel" id="tocp" aria-label="目次" hidden>
+    <div class="phead"><span class="plabel">目次</span><button class="pfold" data-fold="toc" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="pbody toc"><div id="toc"></div></div>
+    <div class="pline" data-line="toc" title="ドラッグで幅を変える。細くするとしまう"></div>
+  </nav>
   <div class="readmain">
   <section id="pair" class="pair">
     <div class="stage" id="pstage">
@@ -347,10 +353,6 @@ body.resizing{cursor:col-resize;user-select:none}
   </section>
 
   <section id="flow" class="flow" hidden>
-    <nav class="toc" aria-label="目次">
-      <button id="toctoggle" class="tocbtn" aria-expanded="true" title="目次をしまう・開く"><span class="lbl">目次</span><span class="arw" aria-hidden="true"></span></button>
-      <div id="toc"></div>
-    </nav>
     <div class="stage" id="stage">
       <article class="art" id="art"></article>
       <div class="grip edge l" data-dir="-1" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div><div class="grip edge" data-dir="1" title="ドラッグで幅を変える。ダブルクリックで元に戻す"></div><div class="grip mid" title="ドラッグで左右の割合を変える。ダブルクリックで半々に戻す"></div>
@@ -362,12 +364,16 @@ body.resizing{cursor:col-resize;user-select:none}
 
 <!-- ライブラリ -->
 <main id="lib" class="lib" hidden>
-  <aside class="side">
+  <aside class="panel" id="sidep" aria-label="ライブラリの絞り込み">
+    <div class="phead"><span class="plabel">ライブラリ</span><button class="pfold" data-fold="side" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
+    <div class="pbody side">
     <div id="f-top"></div>
     <div class="fh"><h2>フォルダ</h2><button id="newfolder" title="フォルダを作る" aria-label="フォルダを作る">＋</button></div>
     <div id="f-folder"></div>
     <div class="fh"><h2>プロジェクト</h2><button id="newproject" title="プロジェクトを作る" aria-label="プロジェクトを作る">＋</button></div>
     <div id="f-project"></div>
+    </div>
+    <div class="pline" data-line="side" title="ドラッグで幅を変える。細くするとしまう"></div>
   </aside>
   <section class="main">
     <h1 class="libtitle" id="libtitle"></h1>
@@ -452,8 +458,8 @@ function translate(){
 }
 function openPaper(){
   $("#rttl").textContent = PAPER.title_ja; go("read");
-  $("#lang").value = lang; applySize(); $("#flow").classList.toggle("notoc", !prefs.toc); $("#toctoggle").setAttribute("aria-expanded", prefs.toc);
-  setMini(prefs.mini); renderMini();
+  $("#lang").value = lang; applySize();
+  renderMini();
   setView(prefs.view);
 }
 $("#drop").addEventListener("click", translate);
@@ -500,9 +506,9 @@ $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice
 
 // 最後に使った表示を覚えておき、次に開いたときはそのままにする
 // w・pw は1本で読むときの幅、split・psplit は対訳の左右の割合（%）、fs は文字、pz は対訳のPDFの拡大率
-const prefs = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, w:680, split:50, fs:1, pz:1, pw:640, psplit:50, mini:false};
-try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-3") || "{}")); } catch (e) {}
-function savePrefs(){ try { localStorage.setItem("pt-reader-3", JSON.stringify(prefs)); } catch (e) {} }
+const prefs = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:200, miniw:264, side:true, sidew:230, w:680, split:50, fs:1, pz:1, pw:640, psplit:50, mini:false};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-4") || "{}")); } catch (e) {}
+function savePrefs(){ try { localStorage.setItem("pt-reader-4", JSON.stringify(prefs)); } catch (e) {} }
 
 // HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
 let lang = prefs.lang, bi = prefs.bi, view = prefs.view;
@@ -611,14 +617,31 @@ $("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.ta
 function setView(v){
   view = prefs.view = v; hidePop();
   $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
-  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
+  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow"; $("#tocp").hidden = v !== "flow";
   render(); savePrefs();
 }
 document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
 
-// 目次をしまう・開く
-function setToc(open){ $("#flow").classList.toggle("notoc", !open); $("#toctoggle").setAttribute("aria-expanded", open); prefs.toc = open; savePrefs(); }
-$("#toctoggle").addEventListener("click", () => setToc($("#flow").classList.contains("notoc")));
+// 横のパネル：右端の線をドラッグで幅を変える。細くしすぎるとしまう。見出しの右端の印でも開け閉めできる
+const PANELS = {mini:{el:"#mini", def:264, min:180, max:480, name:"ライブラリ"}, toc:{el:"#tocp", def:200, min:130, max:400, name:"目次"}, side:{el:"#sidep", def:230, min:170, max:420, name:"ライブラリ"}};
+function applyPanels(){
+  for (const k in PANELS) { const P = PANELS[k], el = $(P.el), open = !!prefs[k], b = el.querySelector(".pfold");
+    el.classList.toggle("shut", !open); el.style.setProperty("--pw", prefs[k + "w"] + "px");
+    b.setAttribute("aria-expanded", open); b.title = P.name + (open ? "をしまう" : "を開く"); b.setAttribute("aria-label", b.title); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-fold]"); if (b) { prefs[b.dataset.fold] = !prefs[b.dataset.fold]; applyPanels(); savePrefs(); } });
+$$(".pline").forEach(line => {
+  const k = line.dataset.line, P = PANELS[k], el = $(P.el);
+  line.addEventListener("pointerdown", e => {
+    e.preventDefault(); line.setPointerCapture(e.pointerId); line.classList.add("drag"); document.body.classList.add("resizing");
+    const left = el.getBoundingClientRect().left, was = prefs[k + "w"];
+    // しまうところまで押したら、幅は元のまま覚えておく（次に開くと元の幅に戻る）
+    const mv = ev => { const x = ev.clientX - left; prefs[k] = x >= P.min - 70; prefs[k + "w"] = prefs[k] ? clamp(x, P.min, P.max) : was; applyPanels(); };
+    line.addEventListener("pointermove", mv);
+    line.addEventListener("pointerup", () => { line.removeEventListener("pointermove", mv); line.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); }, {once:true});
+  });
+  line.addEventListener("dblclick", () => { prefs[k] = true; prefs[k + "w"] = P.def; applyPanels(); savePrefs(); });
+});
 
 // 対訳はいつも画面いっぱい。左右の割合は真ん中の境目をドラッグ、全体の大きさは「A」のボタン（または Ctrl＋ホイール、ピンチ）
 function applySize(){
@@ -663,14 +686,12 @@ $(".readmain").addEventListener("wheel", e => {
 }, {passive:false});
 
 // 読む画面の左のライブラリ
-function setMini(open){ $("#mini").classList.toggle("open", open); $("#minitoggle").setAttribute("aria-expanded", open); prefs.mini = open; savePrefs(); }
 function renderMini(){
   const q = $("#miniq").value.trim().toLowerCase();
   $("#minilist").innerHTML = LIBRARY.filter(p => !q || [p.t,p.e,p.a,p.folder,...p.tags].join(" ").toLowerCase().includes(q))
     .sort((a,b) => b.star - a.star)
     .map(p => `<li><button data-open class="${p.t === PAPER.title_ja ? "cur" : ""}"><b>${p.t}</b><small>${p.star ? "<i>★</i> " : ""}${p.a}、${p.y}年${p.when ? "・" + p.when : ""}</small></button></li>`).join("");
 }
-$("#minitoggle").addEventListener("click", () => setMini(!$("#mini").classList.contains("open")));
 $("#miniq").addEventListener("input", renderMini);
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
@@ -798,6 +819,7 @@ document.addEventListener("drop", e => { const b = dragI !== null && e.target.cl
   if (b.dataset.f === "folder") setFolder(dragI, b.dataset.v); else { setProject(dragI, proj(b.dataset.v), true); toast(`「${b.dataset.v}」に入れました`); } });
 $("#q").addEventListener("input", renderLib);
 renderLib();
+applyPanels();
 go("home");
 </script>
 </body>
