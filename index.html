@@ -322,23 +322,23 @@ $("#urlform").addEventListener("submit", e => { e.preventDefault(); translate();
 $("#recent").innerHTML = LIBRARY.slice(0,3).map(p => `<li><button data-open><span>${p.t}</span><time>${p.when}</time></button></li>`).join("");
 document.addEventListener("click", e => { if (e.target.closest("[data-open]")) openPaper(); });
 
-// 文に通し番号を振る。各文は「意味のかたまり」に分けてあり、同じ番号のかたまりが原文と訳で対応する
+// 文に通し番号を振る。各文は語の単位に分けてあり、同じ番号の語が原文と訳で対応する（0 は対応なし）
 const CH = [
- {en:[[1,"Working memory"],[2,"must be"],[3,"both stable and flexible."]], ja:[[1,"作業記憶は、"],[3,"安定していると同時に柔軟で"],[2,"なければならない。"]]},
- {en:[[1,"How a small circuit decides"],[2,"when to overwrite"],[3,"stored information"],[4,"remains unclear."]], ja:[[1,"小さな回路が、"],[3,"蓄えた情報を"],[2,"いつ上書きするかを"],[1,"どう決めているのかは、"],[4,"まだ分かっていない。"]]},
- {en:[[1,"Here we show that"],[2,"a single class of"],[3,"dopaminergic neurons"],[4,"gates updates"],[5,"in the fly mushroom body."]], ja:[[1,"本研究では、"],[2,"1種類の"],[3,"ドーパミン作動性ニューロンが、"],[5,"ハエのキノコ体における"],[4,"更新を制御している"],[1,"ことを示す。"]]},
- {en:[[1,"Animals"],[2,"keep"],[3,"recent sensory information"],[2,"available"],[4,"for a few seconds"],[5,"to guide behavior."]], ja:[[1,"動物は、"],[5,"行動を導くために、"],[3,"直前の感覚情報を"],[4,"数秒のあいだ"],[2,"保持する。"]]},
- {en:[[1,"This short-term store,"],[2,"often called"],[3,"working memory,"],[4,"has been studied"],[5,"mostly in primates and rodents."]], ja:[[3,"{term}"],[2,"と呼ばれることの多い"],[1,"この短期の貯蔵は、"],[5,"主に霊長類と齧歯類で"],[4,"研究されてきた。"]]},
- {en:[[1,"The fly brain"],[2,"offers"],[3,"a compact circuit"],[4,"in which every neuron"],[5,"can be identified."]], ja:[[1,"ハエの脳は、"],[4,"すべてのニューロンを"],[5,"同定できる"],[3,"小さな回路を"],[2,"提供する。"]]},
- {en:[[1,"We asked whether"],[2,"dopamine"],[3,"acts as a gate"],[4,"that permits"],[5,"new odors"],[6,"to replace old ones."]], ja:[[1,"私たちは、"],[2,"ドーパミンが、"],[5,"新しい匂いが"],[6,"古い匂いに置き換わることを"],[4,"許す"],[3,"門として働くのか"],[1,"を調べた。"]]},
- {en:[[1,"Silencing these neurons"],[2,"made flies keep responding"],[3,"to the first odor"],[4,"even after"],[5,"a second odor was presented."]], ja:[[1,"これらのニューロンを抑制すると、"],[2,"ハエは"],[5,"2つ目の匂いが提示された"],[4,"後も、"],[3,"1つ目の匂いに"],[2,"反応し続けた。"]]},
- {en:[[1,"Activating them"],[2,"had the opposite effect"],[3,"and erased"],[4,"the stored odor"],[5,"within one second."]], ja:[[1,"活性化すると"],[2,"逆の効果が生じ、"],[4,"蓄えられた匂いは"],[5,"1秒以内に"],[3,"消去された。"]]},
- {en:[[1,"The update probability"],[2,"followed"],[3,"a simple threshold rule."]], ja:[[1,"更新の確率は、"],[3,"単純なしきい値の規則に"],[2,"従った。"]]},
- {en:[[1,"Here d is the dopamine signal,"],[2,"g the gain,"],[3,"and θ the threshold."]], ja:[[1,"ここで d はドーパミン信号、"],[2,"g は利得、"],[3,"θ はしきい値である。"]]},
- {en:[[1,"The same rule"],[2,"explained behavior"],[3,"across three odor pairs."]], ja:[[1,"同じ規則で、"],[3,"3組の匂いの組み合わせにわたる"],[2,"行動を説明できた。"]]},
- {en:[[1,"Our results suggest that"],[2,"gating, rather than storage,"],[3,"is the role of dopamine"],[4,"in this circuit."]], ja:[[1,"私たちの結果は、"],[4,"この回路における"],[3,"ドーパミンの役割が、"],[2,"貯蔵ではなく門の開閉である"],[1,"ことを示唆する。"]]},
- {en:[[1,"A similar division of labor"],[2,"has been proposed"],[3,"for the mammalian prefrontal cortex."]], ja:[[1,"同様の分業は、"],[3,"哺乳類の前頭前野についても"],[2,"提案されている。"]]},
- {en:[[1,"Whether the threshold itself"],[2,"is learned"],[3,"is an open question."]], ja:[[1,"しきい値そのものが"],[2,"学習されるのかは、"],[3,"未解決の問いである。"]]}
+ {"en": [[1, "Working memory"], [2, "must be"], [5, "both"], [3, "stable"], [5, "and"], [4, "flexible."]], "ja": [[1, "作業記憶は、"], [3, "安定している"], [5, "と同時に"], [4, "柔軟で"], [2, "なければならない。"]]},
+ {"en": [[0, "How"], [1, "a small"], [2, "circuit"], [3, "decides"], [4, "when"], [5, "to overwrite"], [6, "stored"], [7, "information"], [8, "remains unclear."]], "ja": [[1, "小さな"], [2, "回路が、"], [6, "蓄えた"], [7, "情報を"], [4, "いつ"], [5, "上書きするかを"], [3, "どう決めているのかは、"], [8, "まだ分かっていない。"]]},
+ {"en": [[1, "Here"], [2, "we show that"], [3, "a single class of"], [4, "dopaminergic"], [5, "neurons"], [6, "gates"], [7, "updates"], [8, "in"], [9, "the fly"], [10, "mushroom body."]], "ja": [[1, "本研究では、"], [3, "1種類の"], [4, "ドーパミン作動性"], [5, "ニューロンが、"], [9, "ハエの"], [10, "キノコ体"], [8, "における"], [7, "更新を"], [6, "制御している"], [2, "ことを示す。"]]},
+ {"en": [[1, "Animals"], [2, "keep"], [3, "recent"], [4, "sensory"], [5, "information"], [2, "available"], [6, "for a few seconds"], [7, "to guide"], [8, "behavior."]], "ja": [[1, "動物は、"], [8, "行動を"], [7, "導くために、"], [3, "直前の"], [4, "感覚"], [5, "情報を"], [6, "数秒のあいだ"], [2, "保持する。"]]},
+ {"en": [[1, "This"], [2, "short-term"], [3, "store,"], [4, "often"], [5, "called"], [6, "working memory,"], [7, "has been studied"], [8, "mostly"], [9, "in primates"], [11, "and"], [10, "rodents."]], "ja": [[6, "{term}"], [5, "と呼ばれる"], [4, "ことの多い"], [1, "この"], [2, "短期の"], [3, "貯蔵は、"], [8, "主に"], [9, "霊長類"], [11, "と"], [10, "齧歯類で"], [7, "研究されてきた。"]]},
+ {"en": [[1, "The fly"], [2, "brain"], [3, "offers"], [4, "a compact"], [5, "circuit"], [0, "in which"], [6, "every"], [7, "neuron"], [8, "can be identified."]], "ja": [[1, "ハエの"], [2, "脳は、"], [6, "すべての"], [7, "ニューロンを"], [8, "同定できる"], [4, "小さな"], [5, "回路を"], [3, "提供する。"]]},
+ {"en": [[1, "We"], [2, "asked whether"], [3, "dopamine"], [4, "acts as"], [5, "a gate"], [6, "that permits"], [7, "new"], [8, "odors"], [9, "to replace"], [10, "old ones."]], "ja": [[1, "私たちは、"], [3, "ドーパミンが、"], [7, "新しい"], [8, "匂いが"], [10, "古い匂いに"], [9, "置き換わることを"], [6, "許す"], [5, "門として"], [4, "働くのか"], [2, "を調べた。"]]},
+ {"en": [[1, "Silencing"], [2, "these"], [3, "neurons"], [4, "made flies"], [5, "keep responding"], [6, "to the first"], [7, "odor"], [8, "even after"], [9, "a second"], [10, "odor"], [11, "was presented."]], "ja": [[2, "これらの"], [3, "ニューロンを"], [1, "抑制すると、"], [4, "ハエは"], [9, "2つ目の"], [10, "匂いが"], [11, "提示された"], [8, "後も、"], [6, "1つ目の"], [7, "匂いに"], [5, "反応し続けた。"]]},
+ {"en": [[1, "Activating them"], [2, "had"], [3, "the opposite"], [4, "effect"], [0, "and"], [5, "erased"], [6, "the stored"], [7, "odor"], [8, "within"], [9, "one second."]], "ja": [[1, "活性化すると"], [3, "逆の"], [4, "効果が"], [2, "生じ、"], [6, "蓄えられた"], [7, "匂いは"], [9, "1秒"], [8, "以内に"], [5, "消去された。"]]},
+ {"en": [[1, "The update"], [2, "probability"], [3, "followed"], [4, "a simple"], [5, "threshold"], [6, "rule."]], "ja": [[1, "更新の"], [2, "確率は、"], [4, "単純な"], [5, "しきい値の"], [6, "規則に"], [3, "従った。"]]},
+ {"en": [[1, "Here"], [2, "d"], [0, "is"], [3, "the dopamine"], [4, "signal,"], [5, "g"], [6, "the gain,"], [0, "and"], [7, "θ"], [8, "the threshold."]], "ja": [[1, "ここで "], [2, "d は"], [3, "ドーパミン"], [4, "信号、"], [5, "g は"], [6, "利得、"], [7, "θ は"], [8, "しきい値である。"]]},
+ {"en": [[1, "The same"], [2, "rule"], [3, "explained"], [4, "behavior"], [5, "across"], [6, "three"], [7, "odor"], [8, "pairs."]], "ja": [[1, "同じ"], [2, "規則で、"], [6, "3組の"], [7, "匂いの"], [8, "組み合わせ"], [5, "にわたる"], [4, "行動を"], [3, "説明できた。"]]},
+ {"en": [[1, "Our"], [2, "results"], [3, "suggest that"], [4, "gating,"], [5, "rather than"], [6, "storage,"], [7, "is the role"], [8, "of dopamine"], [9, "in this"], [10, "circuit."]], "ja": [[1, "私たちの"], [2, "結果は、"], [9, "この"], [10, "回路における"], [8, "ドーパミンの"], [7, "役割が、"], [6, "貯蔵"], [5, "ではなく"], [4, "門の開閉である"], [3, "ことを示唆する。"]]},
+ {"en": [[1, "A similar"], [2, "division of labor"], [3, "has been proposed"], [4, "for"], [5, "the mammalian"], [6, "prefrontal cortex."]], "ja": [[1, "同様の"], [2, "分業は、"], [5, "哺乳類の"], [6, "前頭前野"], [4, "についても"], [3, "提案されている。"]]},
+ {"en": [[1, "Whether"], [2, "the threshold"], [3, "itself"], [4, "is learned"], [5, "is an open"], [6, "question."]], "ja": [[2, "しきい値"], [3, "そのものが"], [4, "学習される"], [1, "のかは、"], [5, "未解決の"], [6, "問いである。"]]}
 ];
 let n = 0;
 PAPER.sections.forEach(sec => [...sec.s, ...(sec.s2||[])].forEach(p => { p.id = n; p[0] = CH[n].en.map(c=>c[1]).join(" "); p[1] = CH[n].ja.map(c=>c[1]).join(""); n++; }));
@@ -383,7 +383,12 @@ document.addEventListener("mouseup", () => $("#art").classList.remove("sel"));
 
 // 文を押すと文全体の訳が開閉する。ドラッグやダブルクリックで選ぶと、選んだ部分だけの訳が出る
 const other = () => lang === "orig" ? "ja" : "en";
-const textOf = (sid, keys, l) => CH[sid][l].filter(c => keys.includes(c[0])).map(c => T(c[1])).join(l === "en" ? " " : "");
+// 選んだ語に対応する相手側の語だけを、相手の語順で並べる。文末の句読点と助詞は落とす
+const textOf = (sid, keys, l) => {
+  let out = CH[sid][l].filter(c => keys.includes(c[0])).map(c => T(c[1])).join(l === "en" ? " " : "").trim().replace(/[、。,.]+$/, "");
+  if (l === "ja") { const cut = out.replace(/(は|が|を|に|で|の|と)$/, ""); if (cut.length >= 2) out = cut; }
+  return out;
+};
 // 選んだ直後は「訳す」のボタンだけを出す。押して初めて訳が出る
 let pending = null;
 function hidePop(){ $("#pop").hidden = true; $("#pop").classList.remove("ask"); pending = null; }
@@ -392,14 +397,14 @@ function place(r){
   pop.style.left = Math.max(12, Math.min(scrollX + r.left, scrollX + innerWidth - pop.offsetWidth - 12)) + "px";
   pop.style.top = (scrollY + r.bottom + 8) + "px";
 }
-function askPop(rect, sid, keys){
-  pending = {rect, sid, keys};
+function askPop(rect, sid, keys, label){
+  pending = {rect, sid, keys, label};
   $("#pop").classList.add("ask"); $("#pop").innerHTML = `<button data-tr>訳す</button>`; place(rect);
 }
 function showPop(){
-  const {rect, sid, keys} = pending, here = other() === "en" ? "ja" : "en";
+  const {rect, sid, keys, label} = pending;
   $("#pop").classList.remove("ask");
-  $("#pop").innerHTML = `<small>${textOf(sid, keys, here)}</small><div>${textOf(sid, keys, other())}</div><button data-whole="${sid}">文全体</button>`;
+  $("#pop").innerHTML = `<small>${label}</small><div>${textOf(sid, keys, other())}</div><button data-whole="${sid}">文全体</button>`;
   place(rect);
 }
 function toggleSentence(sid){
@@ -423,10 +428,16 @@ let tapTimer;
 document.addEventListener("mouseup", e => {
   if (bi || e.target.closest("#pop")) return;
   const sel = getSelection(); if (!String(sel).trim() || !sel.rangeCount) return;
-  const range = sel.getRangeAt(0), touches = c => { const r = document.createRange(); r.selectNodeContents(c); return range.compareBoundaryPoints(Range.END_TO_START, r) < 0 && range.compareBoundaryPoints(Range.START_TO_END, r) > 0; },
+  const range = sel.getRangeAt(0), touches = c => {   // 選択とその語が1文字以上重なっているか
+      const r = document.createRange(); r.selectNodeContents(c); const x = range.cloneRange();
+      if (x.compareBoundaryPoints(Range.END_TO_START, r) >= 0 || x.compareBoundaryPoints(Range.START_TO_END, r) <= 0) return false;
+      if (x.compareBoundaryPoints(Range.START_TO_START, r) < 0) x.setStart(r.startContainer, r.startOffset);
+      if (x.compareBoundaryPoints(Range.END_TO_END, r) > 0) x.setEnd(r.endContainer, r.endOffset);
+      return x.toString().trim().length > 0; },
     hit = $$("#art .c").filter(touches); if (!hit.length) return;
-  const sid = hit[0].closest(".s").dataset.s, keys = [...new Set(hit.filter(c => c.closest(".s").dataset.s === sid).map(c => +c.dataset.k))];
-  askPop(range.getBoundingClientRect(), sid, keys);
+  const sid = hit[0].closest(".s").dataset.s, keys = [...new Set(hit.filter(c => c.closest(".s").dataset.s === sid).map(c => +c.dataset.k))].filter(k => k > 0);
+  if (!keys.length) return hidePop();
+  askPop(range.getBoundingClientRect(), sid, keys, String(sel).trim());
 });
 document.addEventListener("mousedown", e => { if (e.target.closest("#pop")) e.preventDefault(); else hidePop(); });   // ボタンを押しても選択が消えないようにする
 document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
