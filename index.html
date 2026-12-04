@@ -72,7 +72,17 @@ button{cursor:pointer}
   background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231c2330' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center}
 .mdwrap{max-width:780px;margin:0 auto;padding:24px 20px 100px}
 .mdbar{display:flex;justify-content:flex-end;margin-bottom:8px}
-.mdwrap pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:28px 32px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.8}
+.mdview{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:36px 44px;font-family:var(--ui);font-size:15.5px;line-height:1.85}
+.mdview h1{font-size:24px;line-height:1.45;font-weight:600;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mdview h2{font-size:18px;font-weight:600;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.mdview p{margin:0 0 16px}
+.mdview .by{color:var(--quiet);font-size:14px}
+.mdview blockquote{margin:0 0 16px;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:#465064;font-family:var(--en);font-size:15px;line-height:1.7}
+.mdview .math{text-align:center;font-family:var(--en);font-style:italic;font-size:17px;margin:20px 0}
+.mdview figure{margin:20px 0}
+.mdview figure div{height:200px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--desk) 0 10px,#e3e7ec 10px 20px)}
+.mdview figcaption{font-size:13px;color:var(--quiet);margin-top:6px}
+@media (max-width:820px){.mdview{padding:24px 20px}}
 
 /* PDFの2枚並び */
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
@@ -193,7 +203,7 @@ button{cursor:pointer}
       <select id="view">
         <option value="pair">PDF</option>
         <option value="flow">HTML</option>
-        <option value="md">Markdown</option>
+        <option value="md">MD</option>
       </select>
     </label>
     <div class="seg" id="langseg" role="group" aria-label="言語" hidden>
@@ -216,8 +226,8 @@ button{cursor:pointer}
   </section>
 
   <section id="md" class="mdwrap" hidden>
-    <div class="mdbar"><button class="btn small ghost" id="copymd">Markdownをコピー</button></div>
-    <pre id="mdtext" tabindex="0"></pre>
+    <div class="mdbar"><button class="btn small ghost" id="copymd">MDでコピー</button></div>
+    <article class="mdview" id="mdview"></article>
   </section>
 
   <section id="flow" class="flow" hidden>
@@ -385,19 +395,25 @@ function setView(v){
   if (v === "flow") renderFlow(); if (v === "md") renderMd();
 }
 $("#view").addEventListener("change", e => setView(e.target.value));
+let mdSource = "";
 function renderMd(){
-  const pick = p => p[lang === "en" ? 0 : 1].replace("{term}", "作業記憶");
-  const para = list => lang === "both"
-    ? list.map(p => p[1].replace("{term}","作業記憶")).join("") + "\n\n> " + list.map(p => p[0]).join(" ")
-    : list.map(pick).join(lang === "en" ? " " : "");
-  const E = lang === "en";
-  $("#mdtext").textContent = "# " + (E ? PAPER.title_en : PAPER.title_ja) + "\n\n" + PAPER.authors + "\n\n"
-    + S.map(sec => "## " + (E ? sec.h_en : sec.h_ja) + "\n\n" + para(sec.s)
+  const E = lang === "en", T = t => t.replace("{term}", "作業記憶");
+  const ja = list => list.map(p => T(p[1])).join(""), en = list => list.map(p => p[0]).join(" ");
+  const md = list => lang === "both" ? ja(list) + "\n\n> " + en(list) : E ? en(list) : ja(list);
+  const html = list => lang === "both" ? `<p>${ja(list)}</p><blockquote>${en(list)}</blockquote>` : `<p>${E ? en(list) : ja(list)}</p>`;
+  const title = E ? PAPER.title_en : PAPER.title_ja;
+  mdSource = "# " + title + "\n\n" + PAPER.authors + "\n\n"
+    + S.map(sec => "## " + (E ? sec.h_en : sec.h_ja) + "\n\n" + md(sec.s)
       + (sec.fig ? "\n\n![" + (E ? sec.fig[0] : sec.fig[1]) + "](figures/fig1.png)" : "")
       + (sec.eq ? "\n\n$$\nP(\\mathrm{update}) = \\sigma(g \\cdot d - \\theta)\n$$" : "")
-      + (sec.s2 ? "\n\n" + para(sec.s2) : "")).join("\n\n") + "\n";
+      + (sec.s2 ? "\n\n" + md(sec.s2) : "")).join("\n\n") + "\n";
+  $("#mdview").innerHTML = `<h1>${title}</h1><p class="by">${PAPER.authors}</p>`
+    + S.map(sec => `<h2>${E ? sec.h_en : sec.h_ja}</h2>${html(sec.s)}`
+      + (sec.fig ? `<figure><div></div><figcaption>${E ? sec.fig[0] : sec.fig[1]}</figcaption></figure>` : "")
+      + (sec.eq ? `<p class="math">${sec.eq}</p>` : "")
+      + (sec.s2 ? html(sec.s2) : "")).join("");
 }
-$("#copymd").addEventListener("click", () => { navigator.clipboard?.writeText($("#mdtext").textContent).catch(()=>{}); toast("Markdownをコピーしました"); });
+$("#copymd").addEventListener("click", () => { navigator.clipboard?.writeText(mdSource).catch(()=>{}); toast("Markdownとしてコピーしました"); });
 $("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
 
 // ライブラリ
