@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT モック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=Noto+Serif+JP:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2330; --quiet:#667085; --line:#dfe3e8; --desk:#eef1f4; --paper:#fff;
+  --blue:#2f4fd8; --blue-soft:#e9edfc; --marker:#ffe45c; --marker-soft:#fff6c2;
+  --ui:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --ja:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --en:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.6}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* 上の帯 */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;height:52px;padding:0 20px;background:var(--paper);border-bottom:1px solid var(--line)}
+.logo{font-weight:600;letter-spacing:.02em;background:none;border:0;padding:0;font-size:16px}
+.logo span{background:linear-gradient(transparent 55%,var(--marker) 55%);padding:0 2px}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav button{background:none;border:0;padding:6px 12px;border-radius:6px;color:var(--quiet)}
+.nav button[aria-current="page"]{color:var(--ink);background:var(--desk);font-weight:500}
+.bar .note{margin-left:auto;color:var(--quiet);font-size:12px}
+
+/* 入口 */
+.home{max-width:640px;margin:0 auto;padding:9vh 20px 60px}
+.home h1{font-family:var(--ja);font-weight:600;font-size:30px;line-height:1.5;margin:0 0 28px}
+.drop{display:block;width:100%;background:var(--paper);border:1.5px dashed #b6bdc8;border-radius:10px;padding:44px 20px;text-align:center;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--blue-soft)}
+.drop strong{display:block;font-size:17px;font-weight:600}
+.drop small{color:var(--quiet);font-size:13px}
+.url{display:flex;gap:8px;margin-top:12px}
+.url input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.btn{height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:500;white-space:nowrap}
+.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn.small{height:34px;padding:0 12px;font-size:13px}
+.recent{margin-top:48px}
+.recent h2{font-size:13px;font-weight:500;color:var(--quiet);margin:0 0 8px}
+.recent ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.recent li button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px}
+.recent li button:hover{color:var(--blue)}
+.recent time{color:var(--quiet);font-size:13px;white-space:nowrap}
+
+/* 訳している間 */
+.working{max-width:640px;margin:0 auto;padding:22vh 20px;text-align:center}
+.working p{font-family:var(--ja);font-size:18px;margin:0 0 20px}
+.track{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .9s ease}
+
+/* 読む */
+.tools{position:sticky;top:52px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 20px;background:var(--paper);border-bottom:1px solid var(--line)}
+.tools .ttl{flex:1;min-width:160px;font-size:13px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.seg button{background:none;border:0;padding:6px 12px;font-size:13px;color:var(--quiet)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.s{cursor:pointer;border-radius:2px;transition:background .1s}
+.s.hot{background:var(--marker-soft)}
+.s.mark{background:var(--marker)}
+
+/* PDFの2枚並び */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+.pair h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--quiet)}
+.sheet{background:var(--paper);box-shadow:0 1px 2px rgba(28,35,48,.08),0 8px 24px -12px rgba(28,35,48,.18);aspect-ratio:210/297;padding:6.5% 7%;margin-bottom:20px;overflow:hidden;font-size:clamp(7px,.82vw,11.5px);line-height:1.5;container-type:inline-size}
+.sheet .head{font-weight:600;font-size:1.55em;line-height:1.3;margin:0 0 .5em}
+.sheet .au{color:var(--quiet);margin:0 0 1.4em}
+.sheet .cols{column-count:2;column-gap:5%;text-align:justify}
+.sheet h4{font-size:1.05em;margin:1em 0 .3em;break-after:avoid}
+.sheet h4:first-child{margin-top:0}
+.sheet p{margin:0 0 .7em}
+.sheet .fig{break-inside:avoid;margin:.6em 0 1em}
+.sheet .fig div{height:9em;background:repeating-linear-gradient(135deg,var(--desk) 0 6px,#e3e7ec 6px 12px);border-radius:2px}
+.sheet .fig figcaption,.sheet .eq{font-size:.92em}
+.sheet .eq{text-align:center;margin:.8em 0;font-family:var(--en);font-style:italic}
+.sheet.en{font-family:var(--en)} .sheet.jp{font-family:var(--ja);line-height:1.62}
+.pagetabs{display:none}
+
+/* 読みやすい表示 */
+.flow{display:grid;grid-template-columns:200px minmax(0,680px);gap:48px;max-width:980px;margin:0 auto;padding:36px 20px 120px}
+.toc{position:sticky;top:120px;align-self:start;font-size:13px}
+.toc b{display:block;font-weight:500;color:var(--quiet);margin-bottom:8px}
+.toc a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--quiet);text-decoration:none}
+.toc a:hover{color:var(--ink);border-color:var(--ink)}
+.art{background:var(--paper);padding:48px 56px;border-radius:4px;box-shadow:0 1px 2px rgba(28,35,48,.08)}
+.art h1{font-family:var(--ja);font-size:25px;line-height:1.5;margin:0 0 6px}
+.art .orig{font-family:var(--en);color:var(--quiet);font-size:14px;margin:0 0 4px}
+.art .au{color:var(--quiet);font-size:13px;margin:0 0 32px}
+.art h2{font-family:var(--ui);font-size:16px;font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
+.art p{font-family:var(--ja);font-size:16.5px;line-height:2;margin:0 0 18px}
+.art p.enp{font-family:var(--en);font-size:16px;line-height:1.75;color:#3a4252}
+.art .src{display:block;font-family:var(--en);font-size:14.5px;line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
+.art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:18px;margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
+.art .eq:hover{border-color:var(--line);background:var(--desk)}
+.art figure{margin:24px 0}
+.art figure div{height:220px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--desk) 0 10px,#e3e7ec 10px 20px)}
+.art figcaption{font-size:13px;color:var(--quiet);margin-top:8px;font-family:var(--ui)}
+.term{border-bottom:1.5px dotted var(--blue);cursor:help;position:relative}
+.term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;top:1.9em;z-index:5;width:260px;background:var(--ink);color:#fff;font-family:var(--ui);font-size:12.5px;line-height:1.6;padding:8px 10px;border-radius:6px}
+.art p.hint{font-size:12.5px;line-height:1.7;color:var(--quiet);margin:0 0 24px;font-family:var(--ui)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:50}
+
+/* ライブラリ */
+.lib{display:grid;grid-template-columns:220px 1fr;max-width:1180px;margin:0 auto;min-height:calc(100vh - 52px)}
+.side{padding:24px 16px;border-right:1px solid var(--line);font-size:14px}
+.side h2{font-size:12px;font-weight:500;color:var(--quiet);margin:20px 0 6px 10px}
+.side h2:first-child{margin-top:0}
+.side button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px}
+.side button[aria-pressed="true"]{background:var(--paper);font-weight:500}
+.side button span{color:var(--quiet);font-size:12px}
+.side .later{margin:6px 10px 0;font-size:12px;color:var(--quiet);line-height:1.6}
+.main{padding:24px 24px 60px}
+.mainhead{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.mainhead input{flex:1;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rows li+li{border-top:1px solid var(--line)}
+.rows button{display:grid;grid-template-columns:1fr auto;gap:4px 20px;width:100%;text-align:left;background:none;border:0;padding:14px 16px}
+.rows button:hover{background:#fafbfc}
+.rows .t{font-family:var(--ja);font-weight:600;font-size:15.5px;line-height:1.5}
+.rows .e{grid-column:1;font-family:var(--en);font-size:13px;color:var(--quiet)}
+.rows .m{grid-column:1;font-size:12.5px;color:var(--quiet);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.tag{background:var(--desk);border-radius:4px;padding:1px 7px;color:#465064}
+.rows .p{grid-row:1/4;grid-column:2;align-self:center;width:84px;font-size:12px;color:var(--quiet);text-align:right}
+.rows .p i{display:block;height:3px;background:var(--line);border-radius:2px;margin-top:5px;overflow:hidden}
+.rows .p i b{display:block;height:100%;background:var(--ink)}
+.empty{padding:40px;text-align:center;color:var(--quiet)}
+
+@media (max-width:820px){
+  .bar .note{display:none}
+  .pair{grid-template-columns:1fr;padding-top:12px}
+  .pair>div[data-side]{display:none} .pair>div.on{display:block}
+  .pagetabs{display:flex;justify-content:center;padding:10px 20px 0}
+  .sheet{font-size:clamp(7px,2.1vw,12px)}
+  .flow{grid-template-columns:1fr;padding:0 0 100px} .toc{display:none}
+  .art{padding:28px 20px;border-radius:0;box-shadow:none}
+  .art p{font-size:16px}
+  .lib{grid-template-columns:1fr} .side{border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  .rows .p{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <button class="logo" data-go="home" aria-label="PT 最初の画面へ"><span>PT</span></button>
+  <nav class="nav" aria-label="画面">
+    <button data-go="home">翻訳する</button>
+    <button data-go="lib">ライブラリ</button>
+  </nav>
+  <span class="note">UIモック。論文はダミーで、翻訳は実際には動きません</span>
+</header>
+
+<!-- 入口：翻訳だけしたい人 -->
+<main id="home" class="home">
+  <h1>論文のPDFを置くと、<br>日本語で読めます。</h1>
+  <button class="drop" id="drop">
+    <strong>PDFをここに置く</strong>
+    <small>またはクリックして選ぶ</small>
+  </button>
+  <form class="url" id="urlform">
+    <input type="text" aria-label="論文のURL" placeholder="論文のURLを貼る（arXiv、bioRxiv、出版社のページ）">
+    <button class="btn">翻訳する</button>
+  </form>
+  <section class="recent">
+    <h2>最近読んだ論文</h2>
+    <ul id="recent"></ul>
+  </section>
+</main>
+
+<main id="working" class="working" hidden>
+  <p id="wmsg">論文を読み取っています</p>
+  <div class="track"><i id="wbar"></i></div>
+</main>
+
+<!-- 読む -->
+<main id="read" hidden>
+  <div class="tools">
+    <span class="ttl" id="rttl"></span>
+    <div class="seg" role="group" aria-label="表示">
+      <button data-view="pair" aria-pressed="true">PDFを並べる</button>
+      <button data-view="flow" aria-pressed="false">読みやすい表示</button>
+    </div>
+    <div class="seg" id="langseg" role="group" aria-label="言語" hidden>
+      <button data-lang="ja" aria-pressed="true">日本語</button>
+      <button data-lang="both" aria-pressed="false">対訳</button>
+      <button data-lang="en" aria-pressed="false">English</button>
+    </div>
+    <button class="btn small ghost" id="save">ライブラリに保存</button>
+  </div>
+
+  <div class="pagetabs">
+    <div class="seg" role="group" aria-label="見る側">
+      <button data-sideview="jp" aria-pressed="true">日本語</button>
+      <button data-sideview="en" aria-pressed="false">原文</button>
+    </div>
+  </div>
+  <section id="pair" class="pair">
+    <div data-side="en"><h3>原文</h3><div id="pages-en"></div></div>
+    <div data-side="jp" class="on"><h3>日本語訳</h3><div id="pages-jp"></div></div>
+  </section>
+
+  <section id="flow" class="flow" hidden>
+    <nav class="toc" aria-label="目次"><b>目次</b><div id="toc"></div></nav>
+    <article class="art" id="art"></article>
+  </section>
+</main>
+
+<!-- ライブラリ -->
+<main id="lib" class="lib" hidden>
+  <aside class="side">
+    <h2>ライブラリ</h2>
+    <div id="f-all"></div>
+    <h2>プロジェクト</h2>
+    <div id="f-proj"></div>
+    <p class="later">論文は保存したときに、プロジェクトへ自動で振り分けます（後から足す機能。今は見た目だけ）</p>
+    <h2>タグ</h2>
+    <div id="f-tag"></div>
+  </aside>
+  <section class="main">
+    <div class="mainhead">
+      <input id="q" type="search" placeholder="題名、著者、タグで探す" aria-label="ライブラリを探す">
+      <button class="btn small" data-go="home">論文を追加</button>
+    </div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ダミーの論文。1つの構造から「PDFを並べる」と「読みやすい表示」の両方を描く
+const PAPER = {
+  title_ja: "ショウジョウバエのキノコ体における、ドーパミンによる作業記憶の更新の制御",
+  title_en: "Dopaminergic gating of working-memory updates in the Drosophila mushroom body",
+  authors: "A. Tanaka, M. Rossi, K. Ito",
+  sections: [
+    {h_en:"Abstract", h_ja:"要旨", s:[
+      ["Working memory must be both stable and flexible.","作業記憶は、安定していると同時に柔軟でなければならない。"],
+      ["How a small circuit decides when to overwrite stored information remains unclear.","小さな回路が、蓄えた情報をいつ上書きするかをどう決めているのかは、まだ分かっていない。"],
+      ["Here we show that a single class of dopaminergic neurons gates updates in the fly mushroom body.","本研究では、1種類のドーパミン作動性ニューロンが、ハエのキノコ体における更新を制御していることを示す。"]]},
+    {h_en:"1 Introduction", h_ja:"1 はじめに", s:[
+      ["Animals keep recent sensory information available for a few seconds to guide behavior.","動物は、行動を導くために、直前の感覚情報を数秒のあいだ保持する。"],
+      ["This short-term store, often called working memory, has been studied mostly in primates and rodents.","{term}と呼ばれることの多いこの短期の貯蔵は、主に霊長類と齧歯類で研究されてきた。"],
+      ["The fly brain offers a compact circuit in which every neuron can be identified.","ハエの脳は、すべてのニューロンを同定できる小さな回路を提供する。"],
+      ["We asked whether dopamine acts as a gate that permits new odors to replace old ones.","私たちは、ドーパミンが、新しい匂いが古い匂いに置き換わることを許す門として働くのかを調べた。"]]},
+    {h_en:"2 Results", h_ja:"2 結果", fig:["Figure 1. Activity of the gating neurons during the delay period.","図1. 遅延期間における門番ニューロンの活動。"], s:[
+      ["Silencing these neurons made flies keep responding to the first odor even after a second odor was presented.","これらのニューロンを抑制すると、ハエは2つ目の匂いが提示された後も、1つ目の匂いに反応し続けた。"],
+      ["Activating them had the opposite effect and erased the stored odor within one second.","活性化すると逆の効果が生じ、蓄えられた匂いは1秒以内に消去された。"],
+      ["The update probability followed a simple threshold rule.","更新の確率は、単純なしきい値の規則に従った。"]],
+      eq:"P(update) = σ( g · d − θ )",
+      s2:[
+      ["Here d is the dopamine signal, g the gain, and θ the threshold.","ここで d はドーパミン信号、g は利得、θ はしきい値である。"],
+      ["The same rule explained behavior across three odor pairs.","同じ規則で、3組の匂いの組み合わせにわたる行動を説明できた。"]]},
+    {h_en:"3 Discussion", h_ja:"3 考察", s:[
+      ["Our results suggest that gating, rather than storage, is the role of dopamine in this circuit.","私たちの結果は、この回路におけるドーパミンの役割が、貯蔵ではなく門の開閉であることを示唆する。"],
+      ["A similar division of labor has been proposed for the mammalian prefrontal cortex.","同様の分業は、哺乳類の前頭前野についても提案されている。"],
+      ["Whether the threshold itself is learned is an open question.","しきい値そのものが学習されるのかは、未解決の問いである。"]]}
+  ]
+};
+const TERM = '<span class="term" tabindex="0" data-tip="作業記憶（working memory）：情報を数秒から数十秒のあいだ保持し、操作するための仕組み。">作業記憶</span>';
+
+const LIBRARY = [
+  {t:PAPER.title_ja,e:PAPER.title_en,a:"Tanaka ほか",y:2026,proj:"ハエの作業記憶",tags:["ドーパミン","キノコ体"],prog:35,when:"今日"},
+  {t:"前頭前野における作業記憶の門番モデルの再検討",e:"Revisiting gating models of prefrontal working memory",a:"Rossi & Lee",y:2025,proj:"ハエの作業記憶",tags:["計算モデル","前頭前野"],prog:100,when:"昨日"},
+  {t:"レイアウトを保ったPDF翻訳のための中間表現",e:"An intermediate representation for layout-preserving PDF translation",a:"Qi ほか",y:2026,proj:"PT",tags:["PDF解析","機械翻訳"],prog:60,when:"3日前"},
+  {t:"種をまたいだ脳活動の符号化モデル",e:"Cross-species encoding models of brain activity",a:"Ito ほか",y:2024,proj:"修論",tags:["符号化モデル","fMRI"],prog:0,when:"先週"},
+  {t:"文書解析はどこまで解けたのか",e:"How far is document parsing from solved?",a:"Wang ほか",y:2026,proj:"PT",tags:["PDF解析","ベンチマーク"],prog:15,when:"先週"}
+];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const screens = ["home","working","read","lib"];
+function go(name){
+  screens.forEach(id => $("#"+id).hidden = id !== name);
+  $$(".nav button").forEach(b => b.setAttribute("aria-current", b.dataset.go === name ? "page" : "false"));
+  window.scrollTo(0,0);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 1800); }
+
+// 訳す流れ（見た目だけ）
+function translate(){
+  go("working");
+  const steps = [["論文を読み取っています",30],["段落と数式を分けています",62],["日本語に訳しています",92]];
+  $("#wbar").style.width = "0";
+  steps.forEach(([m,w],i) => setTimeout(() => { $("#wmsg").textContent = m; $("#wbar").style.width = w+"%"; }, 80 + i*750));
+  setTimeout(openPaper, 80 + steps.length*750);
+}
+function openPaper(){ $("#rttl").textContent = PAPER.title_ja; go("read"); }
+$("#drop").addEventListener("click", translate);
+["dragover","dragleave","drop"].forEach(ev => $("#drop").addEventListener(ev, e => { e.preventDefault(); $("#drop").classList.toggle("over", ev === "dragover"); if (ev === "drop") translate(); }));
+$("#urlform").addEventListener("submit", e => { e.preventDefault(); translate(); });
+$("#recent").innerHTML = LIBRARY.slice(0,3).map(p => `<li><button data-open><span>${p.t}</span><time>${p.when}</time></button></li>`).join("");
+document.addEventListener("click", e => { if (e.target.closest("[data-open]")) openPaper(); });
+
+// 文に通し番号を振り、両方の表示で同じ番号を使う
+let n = 0;
+PAPER.sections.forEach(sec => { sec.s.forEach(p => p.id = n++); (sec.s2||[]).forEach(p => p.id = n++); });
+const span = (p, lang) => `<span class="s" data-s="${p.id}">${(lang === "ja" ? p[1] : p[0]).replace("{term}", lang === "ja" ? "作業記憶" : "")}</span>`;
+
+// PDFを並べる
+function sheet(lang, secs, first){
+  const L = lang === "ja";
+  const body = secs.map(sec => `<h4>${L?sec.h_ja:sec.h_en}</h4><p>${sec.s.map(p=>span(p,lang)).join(L?"":" ")}</p>`
+    + (sec.fig ? `<figure class="fig"><div></div><figcaption>${L?sec.fig[1]:sec.fig[0]}</figcaption></figure>` : "")
+    + (sec.eq ? `<p class="eq">${sec.eq}</p>` : "")
+    + (sec.s2 ? `<p>${sec.s2.map(p=>span(p,lang)).join(L?"":" ")}</p>` : "")).join("");
+  const head = first ? `<p class="head">${L?PAPER.title_ja:PAPER.title_en}</p><p class="au">${PAPER.authors}</p>` : "";
+  return `<div class="sheet ${L?"jp":"en"}">${head}<div class="cols">${body}</div></div>`;
+}
+const S = PAPER.sections;
+$("#pages-en").innerHTML = sheet("en", S.slice(0,2), true) + sheet("en", S.slice(2), false);
+$("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice(2), false);
+
+// 読みやすい表示
+let lang = "ja";
+function renderFlow(){
+  const para = list => {
+    if (lang === "both") return `<p>${list.map(p=>span(p,"ja")).join("")}</p><p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`;
+    if (lang === "en") return `<p class="enp">${list.map(p=>span(p,"en")).join(" ")}</p>`;
+    return `<p>${list.map(p=>span(p,"ja")).join("")}</p>`;
+  };
+  const E = lang === "en";
+  $("#art").innerHTML = `<h1>${E?PAPER.title_en:PAPER.title_ja}</h1>${E?"":`<p class="orig">${PAPER.title_en}</p>`}<p class="au">${PAPER.authors}</p>`
+    + `<p class="hint">${E?"":"文を押すと原文が開きます。もう一度押すと色が付きます。点線の語は解説が出ます。"}</p>`
+    + S.map((sec,i) => `<h2 id="sec${i}">${E?sec.h_en:sec.h_ja}</h2>${para(sec.s)}`
+      + (sec.fig ? `<figure><div></div><figcaption>${E?sec.fig[0]:sec.fig[1]}</figcaption></figure>` : "")
+      + (sec.eq ? `<button class="eq" data-tex="P(\\mathrm{update}) = \\sigma(g \\cdot d - \\theta)" title="押すとTeXをコピー">${sec.eq}</button>` : "")
+      + (sec.s2 ? para(sec.s2) : "")).join("");
+  if (lang !== "en") $("#art").innerHTML = $("#art").innerHTML.replace("作業記憶と呼ばれる", TERM + "と呼ばれる");
+  $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${E?sec.h_en:sec.h_ja}</a>`).join("");
+  marks.forEach(id => $$(`[data-s="${id}"]`).forEach(x => x.classList.add("mark")));
+}
+const byId = id => { for (const sec of S) for (const p of [...sec.s, ...(sec.s2||[])]) if (p.id == id) return p; };
+
+// 文の上に乗ると、原文と訳の同じ文が光る。押すと色が残る（日英で共通）
+const marks = new Set();
+document.addEventListener("mouseover", e => { const s = e.target.closest(".s"); $$(".s.hot").forEach(x => x.classList.remove("hot")); if (s) $$(`[data-s="${s.dataset.s}"]`).forEach(x => x.classList.add("hot")); });
+document.addEventListener("click", e => {
+  if (e.target.closest(".term")) return;
+  const s = e.target.closest(".s"); if (!s) return;
+  const id = s.dataset.s, inFlow = !!s.closest("#art");
+  if (inFlow && lang === "ja") {
+    const next = s.nextElementSibling;
+    if (!(next && next.classList.contains("src"))) { s.insertAdjacentHTML("afterend", `<span class="src">${byId(id)[0]}</span>`); return; }
+    if (marks.has(id)) { next.remove(); }
+  }
+  marks.has(id) ? marks.delete(id) : marks.add(id);
+  $$(`[data-s="${id}"]`).forEach(x => x.classList.toggle("mark", marks.has(id)));
+});
+document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
+
+// 表示の切り替え
+function press(group, btn){ group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn)); }
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-view]"), l = e.target.closest("[data-lang]"), sv = e.target.closest("[data-sideview]");
+  if (v) { press(v.parentElement, v); const flow = v.dataset.view === "flow"; $("#pair").hidden = flow; $("#flow").hidden = !flow; $("#langseg").hidden = !flow; $(".pagetabs").hidden = flow; if (flow) renderFlow(); }
+  if (l) { press(l.parentElement, l); lang = l.dataset.lang; renderFlow(); }
+  if (sv) { press(sv.parentElement, sv); $$("#pair>div").forEach(d => d.classList.toggle("on", d.dataset.side === sv.dataset.sideview)); }
+});
+$("#save").addEventListener("click", () => { $("#save").textContent = "保存しました"; toast("ライブラリに保存しました"); });
+
+// ライブラリ
+let filter = {kind:"all", val:""};
+const count = (k,v) => LIBRARY.filter(p => k === "proj" ? p.proj === v : p.tags.includes(v)).length;
+function renderLib(){
+  const projs = [...new Set(LIBRARY.map(p=>p.proj))], tags = [...new Set(LIBRARY.flatMap(p=>p.tags))];
+  const b = (k,v,label,c) => `<button data-f="${k}" data-v="${v}" aria-pressed="${filter.kind===k && filter.val===v}">${label}<span>${c}</span></button>`;
+  $("#f-all").innerHTML = b("all","","すべての論文",LIBRARY.length);
+  $("#f-proj").innerHTML = projs.map(v => b("proj",v,v,count("proj",v))).join("");
+  $("#f-tag").innerHTML = tags.map(v => b("tag",v,v,count("tag",v))).join("");
+  const q = $("#q").value.trim().toLowerCase();
+  const list = LIBRARY.filter(p => (filter.kind==="all" || (filter.kind==="proj" ? p.proj===filter.val : p.tags.includes(filter.val)))
+    && (!q || [p.t,p.e,p.a,p.proj,...p.tags].join(" ").toLowerCase().includes(q)));
+  $("#rows").innerHTML = list.length ? list.map(p => `<li><button data-open>
+    <span class="t">${p.t}</span><span class="e">${p.e}</span>
+    <span class="m">${p.a}、${p.y}年 <span class="tag">${p.proj}</span>${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</span>
+    <span class="p">${p.prog===0?"未読":p.prog===100?"読了":p.prog+"%"}<i><b style="width:${p.prog}%"></b></i></span></button></li>`).join("")
+    : `<li class="empty">当てはまる論文がありません。言葉を変えるか、絞り込みを外してください。</li>`;
+}
+document.addEventListener("click", e => { const f = e.target.closest("[data-f]"); if (f) { filter = {kind:f.dataset.f, val:f.dataset.v}; renderLib(); } });
+$("#q").addEventListener("input", renderLib);
+renderLib();
+go("home");
+</script>
+</body>
+</html>
