@@ -63,10 +63,12 @@ button{cursor:pointer}
 .seg button{background:none;border:0;padding:6px 12px;font-size:13px;color:var(--quiet)}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.c{border-radius:2px;transition:background .1s}
-#art .c{cursor:pointer}
-.c.hot{background:var(--marker-soft)}
+/* 乗せた文は下線で示す。塗りつぶさず、カーソルも文字用のままにして、その上からさらに選べることを伝える */
+.s{cursor:text}
+.s.hot{text-decoration:underline;text-decoration-color:#9aa6ba;text-decoration-thickness:1.5px;text-underline-offset:.32em}
+.sel .s.hot{text-decoration:none}
 .c.on{background:var(--marker)}
+#art ::selection,.sheet ::selection{background:var(--marker)}
 
 .pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--quiet)}
 .pick select{appearance:none;-webkit-appearance:none;height:34px;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:500;
@@ -373,11 +375,12 @@ function renderFlow(){
 }
 const byId = id => { for (const sec of S) for (const p of [...sec.s, ...(sec.s2||[])]) if (p.id == id) return p; };
 
-// かたまりの上に乗ると、原文と訳の対応するかたまりが光る
-const mates = c => $$(`.s[data-s="${c.closest(".s").dataset.s}"] .c[data-k="${c.dataset.k}"]`);
-document.addEventListener("mouseover", e => { const c = e.target.closest(".c"); $$(".c.hot").forEach(x => x.classList.remove("hot")); if (c) mates(c).forEach(x => x.classList.add("hot")); });
+// 文の上に乗ると、その文に下線が付く（PDFでは原文と訳の両方）
+document.addEventListener("mouseover", e => { const x = e.target.closest(".s"); $$(".s.hot").forEach(y => y.classList.remove("hot")); if (x) $$(`.s[data-s="${x.dataset.s}"]`).forEach(y => y.classList.add("hot")); });
+document.addEventListener("mousedown", e => { if (e.target.closest("#art")) $("#art").classList.add("sel"); });
+document.addEventListener("mouseup", () => $("#art").classList.remove("sel"));
 
-// 押すたびに範囲が広がる。1回目はその語句の訳、同じ場所をもう1回で文全体。文全体はもう一度押すと閉じる
+// 文を押すと文全体の訳が開閉する。ドラッグやダブルクリックで選ぶと、選んだ部分だけの訳が出る
 const other = () => lang === "orig" ? "ja" : "en";
 const textOf = (sid, keys, l) => CH[sid][l].filter(c => keys.includes(c[0])).map(c => T(c[1])).join(l === "en" ? " " : "");
 let openChunk = null;
@@ -403,23 +406,22 @@ function toggleSentence(sid){
 document.addEventListener("click", e => {
   const whole = e.target.closest("[data-whole]"); if (whole) return toggleSentence(whole.dataset.whole);
   const close = e.target.closest("[data-close]"); if (close) return close.remove();
-  const c = e.target.closest("#art .c"); if (!c || bi) return;
-  if (e.detail > 1) getSelection().removeAllRanges();            // ダブルクリックで語が選択されるのを打ち消す
-  else if (String(getSelection()).trim()) return;                // ドラッグで選んだときは下の処理に任せる
-  const sid = c.closest(".s").dataset.s, key = sid + ":" + c.dataset.k;
-  if (openChunk === key) return toggleSentence(sid);
-  showPop(c, sid, [+c.dataset.k], key);
+  const x = e.target.closest("#art .s"); if (!x || bi || e.target.closest(".term")) return;
+  clearTimeout(tapTimer);
+  if (e.detail > 1) return;                                      // ダブルクリックは語の選択として扱う
+  tapTimer = setTimeout(() => { if (!String(getSelection()).trim() && x.isConnected) toggleSentence(x.dataset.s); }, 220);
 });
-// ドラッグで選んだ範囲は、かかっている語句だけを訳す（文全体にはしない）
+let tapTimer;
+// 選んだ範囲は、かかっている語句だけを訳す（文全体にはしない）
 document.addEventListener("mouseup", e => {
-  if (e.detail > 1 || bi || e.target.closest("#pop")) return;
+  if (bi || e.target.closest("#pop")) return;
   const sel = getSelection(); if (!String(sel).trim() || !sel.rangeCount) return;
   const range = sel.getRangeAt(0), touches = c => { const r = document.createRange(); r.selectNodeContents(c); return range.compareBoundaryPoints(Range.END_TO_START, r) < 0 && range.compareBoundaryPoints(Range.START_TO_END, r) > 0; },
     hit = $$("#art .c").filter(touches); if (!hit.length) return;
   const sid = hit[0].closest(".s").dataset.s, keys = [...new Set(hit.filter(c => c.closest(".s").dataset.s === sid).map(c => +c.dataset.k))];
   showPop(range.getBoundingClientRect(), sid, keys, null);
 });
-document.addEventListener("mousedown", e => { if (!e.target.closest("#pop") && !e.target.closest("#art .c")) hidePop(); });
+document.addEventListener("mousedown", e => { if (!e.target.closest("#pop")) hidePop(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
 document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
 
