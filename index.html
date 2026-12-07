@@ -137,6 +137,17 @@ button{cursor:pointer}
 .mini li small i{font-style:normal;color:#d99a06}
 .mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sizebtn button{min-width:34px;font-family:var(--en)}
+.vtabs{display:inline-flex;gap:14px;align-self:stretch;margin:-10px 0}
+.vtabs button{position:relative;display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:0 2px;font-size:13.5px;font-weight:500;color:var(--quiet);border-bottom:2px solid transparent;border-top:2px solid transparent}
+.vtabs button:hover{color:var(--ink)}
+.vtabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.defdot{width:6px;height:6px;border-radius:50%;background:transparent;flex:none}
+.vtabs button.def .defdot{background:var(--blue)}
+.defbtn{width:104px;height:28px;padding:0;text-align:left;background:none;border:0;border-radius:6px;font-size:12.5px;color:var(--quiet);white-space:nowrap}
+.defbtn:not(:disabled){text-align:center;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.defbtn:not(:disabled):hover{border-color:#9aa6ba}
+.defbtn:disabled{cursor:default}
+.defbtn i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-right:6px;vertical-align:1px}
 .sizebtn button{font-size:17px;line-height:1;font-family:var(--ui)}
 .textbtn.off{visibility:hidden}   /* 場所だけ取っておく：隣は空きなので見た目は変わらず、出てもほかが動かない */
 .textbtn button{min-width:34px;font-family:var(--en);line-height:1}
@@ -320,11 +331,12 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <!-- 表示の切り替え：2つ並べて選ぶ、ふつうの形。主に読むHTMLを左に置き、初めて開くときもHTML -->
-    <div class="seg" id="viewseg" role="group" aria-label="表示">
-      <button data-view="flow" aria-pressed="true">HTML</button>
-      <button data-view="pair" aria-pressed="false">PDF</button>
+    <!-- 表示の切り替え：下線のタブ。並び順は固定で、表示が増えたら横に足す。自分で「既定」にした表示には印が付き、次からそれで開く -->
+    <div class="vtabs" id="viewseg" role="group" aria-label="表示">
+      <button data-view="pair" aria-pressed="true"><i class="defdot" aria-hidden="true"></i>PDF</button>
+      <button data-view="flow" aria-pressed="false"><i class="defdot" aria-hidden="true"></i>HTML</button>
     </div>
+    <button class="defbtn" id="defbtn"></button>
     <div class="seg sizebtn" role="group" aria-label="大きさ">
       <button data-size="-1" aria-label="縮小" title="縮小（Ctrl＋ホイールでも）">−</button>
       <button data-size="1" aria-label="拡大" title="拡大（Ctrl＋ホイールでも）">＋</button>
@@ -528,7 +540,7 @@ $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice
 // w・pw は1本で読むときの幅、split・psplit は対訳の左右の割合（%）、fs は文字、pz は対訳のPDFの拡大率
 // 目次の最初の幅：ライブラリ（264）より狭く、節の見出しが読める広さ。狭い画面では少し控える。hz1・hz2・pz1・pz2 は拡大率（HTML／PDF × 1本／対訳）。1 は「空いている幅に合わせる」
 const TOC_W = innerWidth < 1200 ? 200 : 228;
-const DEFAULTS = {view:"flow", lang:"ja", bi:false, pbi:true, toc:true, tocw:TOC_W, miniw:264, side:true, sidew:230, split:50, hz1:1, hz2:1, pz1:1, pz2:1, ht:1, psplit:50, mini:false};
+const DEFAULTS = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:TOC_W, miniw:264, side:true, sidew:230, split:50, hz1:1, hz2:1, pz1:1, pz2:1, ht:1, psplit:50, mini:false};
 const prefs = {...DEFAULTS};
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-6") || "{}")); } catch (e) {}
 // 自分で変えたものだけを覚える。変えていないものは、いつも最初の値に従う
@@ -640,11 +652,20 @@ const render = () => { view === "pair" ? renderPair() : renderFlow(); applySize(
 $("#lang").addEventListener("change", e => { lang = prefs.lang = e.target.value; hidePop(); render(); savePrefs(); });
 $("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.target.checked; else bi = prefs.bi = e.target.checked; hidePop(); render(); savePrefs(); });
 function setView(v){
-  view = prefs.view = v; hidePop();
+  view = v; hidePop(); applyDefault();
   $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
   $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
   render(); savePrefs();
 }
+// 既定の表示：自分で決めたものが「主」。タブに印が付き、論文を開くとその表示で始まる。見ているだけでは変わらない
+const VNAME = {pair:"PDF", flow:"HTML"};
+function applyDefault(){
+  $$("#viewseg button").forEach(b => b.classList.toggle("def", b.dataset.view === prefs.view));
+  const d = $("#defbtn"), is = view === prefs.view; d.disabled = is;
+  d.innerHTML = is ? "<i></i>既定の表示" : "既定にする";
+  d.title = is ? `論文を開くと、いつも${VNAME[view]}で始まります` : `次から、論文を${VNAME[view]}で開く`;
+}
+$("#defbtn").addEventListener("click", () => { prefs.view = view; savePrefs(); applyDefault(); toast(`次から、論文を${VNAME[view]}で開きます`); });
 function swapView(){ setView(view === "pair" ? "flow" : "pair"); }
 document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
 document.addEventListener("keydown", e => { if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.metaKey && !e.altKey && !$("#read").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) swapView(); });
