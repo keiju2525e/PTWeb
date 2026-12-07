@@ -137,17 +137,7 @@ button{cursor:pointer}
 .mini li small i{font-style:normal;color:#d99a06}
 .mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sizebtn button{min-width:34px;font-family:var(--en)}
-.vtabs{display:inline-flex;gap:14px;align-self:stretch;margin:-10px 0}
-.vtabs button{position:relative;display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:0 2px;font-size:13.5px;font-weight:500;color:var(--quiet);border-bottom:2px solid transparent;border-top:2px solid transparent}
-.vtabs button:hover{color:var(--ink)}
-.vtabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
-.defdot{width:6px;height:6px;border-radius:50%;background:transparent;flex:none}
-.vtabs button.def .defdot{background:var(--blue)}
-.defbtn{width:104px;height:28px;padding:0;text-align:left;background:none;border:0;border-radius:6px;font-size:12.5px;color:var(--quiet);white-space:nowrap}
-.defbtn:not(:disabled){text-align:center;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
-.defbtn:not(:disabled):hover{border-color:#9aa6ba}
-.defbtn:disabled{cursor:default}
-.defbtn i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-right:6px;vertical-align:1px}
+.toast button{margin-left:14px;padding:3px 10px;background:#fff;color:var(--ink);border:0;border-radius:5px;font-size:12.5px;font-weight:500}
 .sizebtn button{font-size:17px;line-height:1;font-family:var(--ui)}
 .textbtn.off{visibility:hidden}   /* 場所だけ取っておく：隣は空きなので見た目は変わらず、出てもほかが動かない */
 .textbtn button{min-width:34px;font-family:var(--en);line-height:1}
@@ -331,12 +321,8 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <!-- 表示の切り替え：下線のタブ。並び順は固定で、表示が増えたら横に足す。自分で「既定」にした表示には印が付き、次からそれで開く -->
-    <div class="vtabs" id="viewseg" role="group" aria-label="表示">
-      <button data-view="pair" aria-pressed="true"><i class="defdot" aria-hidden="true"></i>PDF</button>
-      <button data-view="flow" aria-pressed="false"><i class="defdot" aria-hidden="true"></i>HTML</button>
-    </div>
-    <button class="defbtn" id="defbtn"></button>
+    <!-- 表示の切り替え：はっきりした2択。自分の既定にした表示が左（最初）に来る。印や説明は置かない -->
+    <div class="seg" id="viewseg" role="group" aria-label="表示"></div>
     <div class="seg sizebtn" role="group" aria-label="大きさ">
       <button data-size="-1" aria-label="縮小" title="縮小（Ctrl＋ホイールでも）">−</button>
       <button data-size="1" aria-label="拡大" title="拡大（Ctrl＋ホイールでも）">＋</button>
@@ -478,7 +464,9 @@ function go(name){
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 
-function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 1800); }
+function toast(msg, act, fn){ const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  if (act) { const b = document.createElement("button"); b.textContent = act; b.onclick = () => { t.hidden = true; fn(); }; t.appendChild(b); }
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, act ? 6000 : 1800); }
 
 // 訳す流れ（見た目だけ）
 function translate(){
@@ -657,17 +645,19 @@ function setView(v){
   $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
   render(); savePrefs();
 }
-// 既定の表示：自分で決めたものが「主」。タブに印が付き、論文を開くとその表示で始まる。見ているだけでは変わらない
-const VNAME = {pair:"PDF", flow:"HTML"};
+// 既定の表示：自分で決めたものが「主」で、切り替えの左（最初）に来て、論文を開くとその表示で始まる。
+// 既定でない表示に切り替えたときだけ、下に「既定にする」を一度だけ出す（その表示につき1回）
+const VNAME = {pair:"PDF", flow:"HTML"}, VIEWS = ["pair", "flow"], asked = {};
 function applyDefault(){
-  $$("#viewseg button").forEach(b => b.classList.toggle("def", b.dataset.view === prefs.view));
-  const d = $("#defbtn"), is = view === prefs.view; d.disabled = is;
-  d.innerHTML = is ? "<i></i>既定の表示" : "既定にする";
-  d.title = is ? `論文を開くと、いつも${VNAME[view]}で始まります` : `次から、論文を${VNAME[view]}で開く`;
+  const order = [prefs.view, ...VIEWS.filter(v => v !== prefs.view)];
+  $("#viewseg").innerHTML = order.map(v => `<button data-view="${v}" aria-pressed="${v === view}">${VNAME[v]}</button>`).join("");
 }
-$("#defbtn").addEventListener("click", () => { prefs.view = view; savePrefs(); applyDefault(); toast(`次から、論文を${VNAME[view]}で開きます`); });
-function swapView(){ setView(view === "pair" ? "flow" : "pair"); }
-document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
+function offerDefault(){
+  if (view === prefs.view || asked[view]) return; asked[view] = true; const v = view;
+  toast(`${VNAME[v]}で表示中`, `次から${VNAME[v]}で開く`, () => { prefs.view = v; savePrefs(); applyDefault(); toast(`次から、論文を${VNAME[v]}で開きます`); });
+}
+function swapView(){ setView(view === "pair" ? "flow" : "pair"); offerDefault(); }
+document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v && v.dataset.view !== view) { setView(v.dataset.view); offerDefault(); } });
 document.addEventListener("keydown", e => { if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.metaKey && !e.altKey && !$("#read").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) swapView(); });
 
 // 横のパネル：右端の線をドラッグで幅を変える。細くしすぎるとしまう。見出しの右端の印でも開け閉めできる
