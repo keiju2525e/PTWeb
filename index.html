@@ -137,13 +137,10 @@ button{cursor:pointer}
 .mini li small i{font-style:normal;color:#d99a06}
 .mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sizebtn button{min-width:34px;font-family:var(--en)}
-.swap{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 4px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--quiet)}
-.swap b{display:grid;place-items:center;width:56px;height:26px;border-radius:5px;background:var(--ink);color:#fff;font-weight:500}
-.swap span{width:38px;text-align:left}
-.swap:hover{border-color:#9aa6ba} .swap:hover span,.swap:hover svg{color:var(--ink)}
-.swap.flip b{animation:swapin .22s ease-out} .swap.flip span{animation:swapin .22s ease-out reverse}
-@keyframes swapin{from{transform:translateX(18px);opacity:.3}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.swap.flip b,.swap.flip span{animation:none}}
+.swap{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--ink)}
+.swap svg{color:var(--quiet)}
+.swap span{width:84px;text-align:left}
+.swap:hover{border-color:#9aa6ba;background:#fafbfc}
 .sizebtn button{font-size:17px;line-height:1;font-family:var(--ui)}
 .textbtn.off{visibility:hidden}   /* 場所だけ取っておく：隣は空きなので見た目は変わらず、出てもほかが動かない */
 .textbtn button{min-width:34px;font-family:var(--en);line-height:1}
@@ -327,9 +324,8 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <!-- 表示の切り替え：ボタンは1つ。左がいま見ている表示、矢印の先が押すと変わる先。どちらの表示にも決まった左右がない -->
+    <!-- 表示の切り替え：ボタンは1つで、押すと変わる先を書く（「HTMLで見る」「PDFで見る」）。どちらの表示にも決まった左右がない -->
     <button class="swap" id="viewswap">
-      <b id="vnow"></b>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h10M10.5 3L13 5.5 10.5 8M13 10.5H3M5.5 8L3 10.5 5.5 13"/></svg>
       <span id="vnext"></span>
     </button>
@@ -650,12 +646,12 @@ $("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.ta
 function setView(v){
   view = prefs.view = v; hidePop();
   const N = {pair:"PDF", flow:"HTML"}, other = v === "pair" ? "flow" : "pair", sw = $("#viewswap");
-  $("#vnow").textContent = N[v]; $("#vnext").textContent = N[other];
-  sw.title = `いまは${N[v]}で表示。押すと${N[other]}に切り替え（V キーでも）`; sw.setAttribute("aria-label", sw.title);
+  $("#vnext").textContent = N[other] + "で見る";
+  sw.title = `いまは${N[v]}で表示しています（V キーでも切り替え）`;
   $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
   render(); savePrefs();
 }
-function swapView(){ setView(view === "pair" ? "flow" : "pair"); const sw = $("#viewswap"); sw.classList.remove("flip"); void sw.offsetWidth; sw.classList.add("flip"); }
+function swapView(){ setView(view === "pair" ? "flow" : "pair"); }
 $("#viewswap").addEventListener("click", swapView);
 document.addEventListener("keydown", e => { if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.metaKey && !e.altKey && !$("#read").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) swapView(); });
 
