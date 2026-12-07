@@ -321,8 +321,11 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <!-- 表示の切り替え：はっきりした2択。自分の既定にした表示が左（最初）に来る。印や説明は置かない -->
-    <div class="seg" id="viewseg" role="group" aria-label="表示"></div>
+    <!-- 表示の切り替え：PDF、HTMLの順の2択。最後に見ていた表示を覚えて、次もそれで開く -->
+    <div class="seg" id="viewseg" role="group" aria-label="表示">
+      <button data-view="pair" aria-pressed="true">PDF</button>
+      <button data-view="flow" aria-pressed="false">HTML</button>
+    </div>
     <div class="seg sizebtn" role="group" aria-label="大きさ">
       <button data-size="-1" aria-label="縮小" title="縮小（Ctrl＋ホイールでも）">−</button>
       <button data-size="1" aria-label="拡大" title="拡大（Ctrl＋ホイールでも）">＋</button>
@@ -640,24 +643,14 @@ const render = () => { view === "pair" ? renderPair() : renderFlow(); applySize(
 $("#lang").addEventListener("change", e => { lang = prefs.lang = e.target.value; hidePop(); render(); savePrefs(); });
 $("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.target.checked; else bi = prefs.bi = e.target.checked; hidePop(); render(); savePrefs(); });
 function setView(v){
-  view = v; hidePop(); applyDefault();
+  view = prefs.view = v; hidePop();
+  $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
   $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
   $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
   render(); savePrefs();
 }
-// 既定の表示：自分で決めたものが「主」で、切り替えの左（最初）に来て、論文を開くとその表示で始まる。
-// 既定でない表示に切り替えたときだけ、下に「既定にする」を一度だけ出す（その表示につき1回）
-const VNAME = {pair:"PDF", flow:"HTML"}, VIEWS = ["pair", "flow"], asked = {};
-function applyDefault(){
-  const order = [prefs.view, ...VIEWS.filter(v => v !== prefs.view)];
-  $("#viewseg").innerHTML = order.map(v => `<button data-view="${v}" aria-pressed="${v === view}">${VNAME[v]}</button>`).join("");
-}
-function offerDefault(){
-  if (view === prefs.view || asked[view]) return; asked[view] = true; const v = view;
-  toast(`${VNAME[v]}で表示中`, `次から${VNAME[v]}で開く`, () => { prefs.view = v; savePrefs(); applyDefault(); toast(`次から、論文を${VNAME[v]}で開きます`); });
-}
-function swapView(){ setView(view === "pair" ? "flow" : "pair"); offerDefault(); }
-document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v && v.dataset.view !== view) { setView(v.dataset.view); offerDefault(); } });
+function swapView(){ setView(view === "pair" ? "flow" : "pair"); }
+document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
 document.addEventListener("keydown", e => { if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.metaKey && !e.altKey && !$("#read").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) swapView(); });
 
 // 横のパネル：右端の線をドラッグで幅を変える。細くしすぎるとしまう。見出しの右端の印でも開け閉めできる
