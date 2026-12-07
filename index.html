@@ -137,6 +137,13 @@ button{cursor:pointer}
 .mini li small i{font-style:normal;color:#d99a06}
 .mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sizebtn button{min-width:34px;font-family:var(--en)}
+.swap{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 4px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--quiet)}
+.swap b{display:grid;place-items:center;width:56px;height:26px;border-radius:5px;background:var(--ink);color:#fff;font-weight:500}
+.swap span{width:38px;text-align:left}
+.swap:hover{border-color:#9aa6ba} .swap:hover span,.swap:hover svg{color:var(--ink)}
+.swap.flip b{animation:swapin .22s ease-out} .swap.flip span{animation:swapin .22s ease-out reverse}
+@keyframes swapin{from{transform:translateX(18px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.swap.flip b,.swap.flip span{animation:none}}
 .sizebtn button{font-size:17px;line-height:1;font-family:var(--ui)}
 .textbtn.off{visibility:hidden}   /* 場所だけ取っておく：隣は空きなので見た目は変わらず、出てもほかが動かない */
 .textbtn button{min-width:34px;font-family:var(--en);line-height:1}
@@ -320,10 +327,12 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
-    <div class="seg" id="viewseg" role="group" aria-label="表示">
-      <button data-view="pair" aria-pressed="true">PDF</button>
-      <button data-view="flow" aria-pressed="false">HTML</button>
-    </div>
+    <!-- 表示の切り替え：ボタンは1つ。左がいま見ている表示、矢印の先が押すと変わる先。どちらの表示にも決まった左右がない -->
+    <button class="swap" id="viewswap">
+      <b id="vnow"></b>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h10M10.5 3L13 5.5 10.5 8M13 10.5H3M5.5 8L3 10.5 5.5 13"/></svg>
+      <span id="vnext"></span>
+    </button>
     <div class="seg sizebtn" role="group" aria-label="大きさ">
       <button data-size="-1" aria-label="縮小" title="縮小（Ctrl＋ホイールでも）">−</button>
       <button data-size="1" aria-label="拡大" title="拡大（Ctrl＋ホイールでも）">＋</button>
@@ -640,11 +649,15 @@ $("#lang").addEventListener("change", e => { lang = prefs.lang = e.target.value;
 $("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.target.checked; else bi = prefs.bi = e.target.checked; hidePop(); render(); savePrefs(); });
 function setView(v){
   view = prefs.view = v; hidePop();
-  $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  const N = {pair:"PDF", flow:"HTML"}, other = v === "pair" ? "flow" : "pair", sw = $("#viewswap");
+  $("#vnow").textContent = N[v]; $("#vnext").textContent = N[other];
+  sw.title = `いまは${N[v]}で表示。押すと${N[other]}に切り替え（V キーでも）`; sw.setAttribute("aria-label", sw.title);
   $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
   render(); savePrefs();
 }
-document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
+function swapView(){ setView(view === "pair" ? "flow" : "pair"); const sw = $("#viewswap"); sw.classList.remove("flip"); void sw.offsetWidth; sw.classList.add("flip"); }
+$("#viewswap").addEventListener("click", swapView);
+document.addEventListener("keydown", e => { if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.metaKey && !e.altKey && !$("#read").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) swapView(); });
 
 // 横のパネル：右端の線をドラッグで幅を変える。細くしすぎるとしまう。見出しの右端の印でも開け閉めできる
 const PANELS = {mini:{el:"#mini", def:264, min:180, max:480, name:"ライブラリ"}, toc:{el:"#tocp", def:TOC_W, min:150, max:440, name:"目次"}, side:{el:"#sidep", def:230, min:170, max:420, name:"ライブラリ"}};
