@@ -52,7 +52,9 @@ button{cursor:pointer}
 
 /* 読む */
 .tools{position:sticky;top:52px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 20px;background:var(--paper);border-bottom:1px solid var(--line)}
-.tools .ttl{flex:1;min-width:160px;font-size:13px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools .gap{flex:1}
+@media (min-width:821px){.tools{flex-wrap:nowrap} .tools>:not(.ttl):not(.gap){flex:none}}
+.tools .ttl{flex:0 1 auto;max-width:34%;min-width:0;margin-right:8px;font-size:13px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
 .seg button{background:none;border:0;padding:6px 12px;font-size:13px;color:var(--quiet)}
 .seg button+button{border-left:1px solid var(--line)}
@@ -79,9 +81,9 @@ button{cursor:pointer}
 .art .src[data-close]{cursor:pointer}
 
 /* PDFの2枚並び */
-.pair{--pz:1;--split:50%;padding:24px 20px 80px;overflow-x:auto}
-.pair .stage{width:calc(100% * var(--pz));margin:0 auto}
-.pair.one .stage{width:var(--pw,clamp(640px,78%,1080px));max-width:100%}
+.pair{--z:1;--split:50%;padding:24px 20px 80px;overflow-x:auto}
+.pair .stage{width:calc(100% * var(--z));margin:0 auto}
+.pair.one .stage{width:calc(min(100%,1280px) * var(--z))}
 .pcols{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:20px}
 .pair.one .pcols{grid-template-columns:1fr}
 .pcols>div.off{display:none}
@@ -92,7 +94,7 @@ button{cursor:pointer}
 .sheet .head{font-weight:600;font-size:1.55em;line-height:1.3;margin:0 0 .5em}
 .sheet .au{color:var(--quiet);margin:0 0 1.4em}
 .sheet .cols{column-count:2;column-gap:5%;text-align:justify}
-.sheet h4{font-size:1.05em;margin:1em 0 .3em;break-after:avoid}
+.sheet h4{font-size:1.05em;margin:1em 0 .3em;break-after:avoid;scroll-margin-top:150px}
 .sheet h4:first-child{margin-top:0}
 .sheet p{margin:0 0 .7em}
 .sheet .fig{break-inside:avoid;margin:.6em 0 1em}
@@ -135,13 +137,16 @@ button{cursor:pointer}
 .mini li small i{font-style:normal;color:#d99a06}
 .mini h3{margin:6px 14px 4px;font-size:12px;font-weight:500;color:var(--quiet)}
 .sizebtn button{min-width:34px;font-family:var(--en)}
-.sizebtn button:first-child{font-size:12px} .sizebtn button:last-child{font-size:16px;line-height:1}
+.toast button{margin-left:14px;padding:3px 10px;background:#fff;color:var(--ink);border:0;border-radius:5px;font-size:12.5px;font-weight:500}
+.sizebtn button{font-size:17px;line-height:1;font-family:var(--ui)}
+.textbtn.off{visibility:hidden}   /* 場所だけ取っておく：隣は空きなので見た目は変わらず、出てもほかが動かない */
+.textbtn button{min-width:34px;font-family:var(--en);line-height:1}
+.textbtn button:first-child{font-size:12px} .textbtn button:last-child{font-size:16px}
 
 /* 読みやすい表示 */
-.flow{--split:50%;--fs:1;padding:36px 20px 120px}
+.flow{--split:50%;--fs:1;--w:100%;padding:36px 20px 120px}
 .stage{position:relative;min-width:0}
-.flow .stage{width:var(--w,clamp(640px,76%,980px));max-width:100%;margin:0 auto}
-.flow.bi .stage{width:100%}
+.flow .stage{width:var(--w);max-width:100%;margin:0 auto;container-type:inline-size}
 .grip{position:absolute;top:0;bottom:0;right:-14px;width:14px;cursor:col-resize;touch-action:none}
 .grip::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;border-radius:1px;background:transparent;transition:background .15s}
 .grip:hover::after,.grip.drag::after{background:#9aa6ba}
@@ -154,23 +159,24 @@ body.resizing{cursor:col-resize;user-select:none}
 #toc{padding:4px 12px 20px 14px}
 .toc a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--quiet);text-decoration:none}
 .toc a:hover{color:var(--ink);border-color:var(--ink)}
-.art{background:var(--paper);padding:48px 56px;border-radius:4px;box-shadow:0 1px 2px rgba(28,35,48,.08)}
-.art h1{font-family:var(--ja);font-size:calc(24px*var(--fs));line-height:1.5;margin:0 0 6px}
+/* 文字や余白は紙の幅に比例する（PDFの紙と同じ）。幅915で1、対訳は幅1250で1 */
+.art{--px:calc(max(100cqw / 915,.8px) * var(--fs));background:var(--paper);padding:calc(48*var(--px)) calc(56*var(--px));border-radius:4px;box-shadow:0 1px 2px rgba(28,35,48,.08)}
+.art h1{font-family:var(--ja);font-size:calc(24*var(--px));line-height:1.5;margin:0 0 6px}
 .art .orig{font-family:var(--en);color:var(--quiet);font-size:14px;margin:0 0 4px}
 .art .au{color:var(--quiet);font-size:13px;margin:0 0 32px}
-.art h2{font-family:var(--ui);font-size:calc(16px*var(--fs));font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
-.art p{font-family:var(--ja);font-size:calc(16px*var(--fs));line-height:2;margin:0 0 18px}
-.art p.enp{font-family:var(--en);font-size:calc(17.5px*var(--fs));line-height:1.75;color:#3a4252}
-.art.duo{display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:0 20px;padding:0;background:none;box-shadow:none}
+.art h2{font-family:var(--ui);font-size:calc(16*var(--px));font-weight:600;margin:36px 0 10px;scroll-margin-top:130px}
+.art p{font-family:var(--ja);font-size:calc(16*var(--px));line-height:2;margin:0 0 18px}
+.art p.enp{font-family:var(--en);font-size:calc(17.5*var(--px));line-height:1.75;color:#3a4252}
+.art.duo{--px:calc(max(100cqw / 1250,.95px) * var(--fs));display:grid;grid-template-columns:calc(var(--split) - 10px) minmax(0,1fr);gap:0 20px;padding:0;background:none;box-shadow:none}
 .art.duo .cell{background:var(--paper);padding:0 44px;min-width:0}
 .art.duo .cell:nth-child(-n+2){padding-top:44px;border-radius:4px 4px 0 0}
 .art.duo .cell:nth-last-child(-n+2){padding-bottom:44px;border-radius:0 0 4px 4px}
 .art.duo .cell:nth-child(n+3) h2{margin-top:26px}
-.art h1.enp{font-family:var(--en);font-size:calc(26.5px*var(--fs));line-height:1.35}
-.art.duo .cell:nth-child(even) h2{font-size:calc(15px*var(--fs))}
-.art .src.j{font-family:var(--ja);font-size:calc(14.5px*var(--fs));line-height:1.8}
-.art .src{display:block;font-family:var(--en);font-size:calc(15.5px*var(--fs));line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
-.art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:calc(18px*var(--fs));margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
+.art h1.enp{font-family:var(--en);font-size:calc(26.5*var(--px));line-height:1.35}
+.art.duo .cell:nth-child(even) h2{font-size:calc(15*var(--px))}
+.art .src.j{font-family:var(--ja);font-size:calc(14.5*var(--px));line-height:1.8}
+.art .src{display:block;font-family:var(--en);font-size:calc(15.5*var(--px));line-height:1.6;color:#3a4252;background:var(--desk);border-left:3px solid var(--marker);padding:8px 12px;margin:6px 0 8px;border-radius:0 4px 4px 0}
+.art .eq{font-family:var(--en);font-style:italic;text-align:center;font-size:calc(18*var(--px));margin:22px 0;padding:10px;border-radius:6px;border:1px solid transparent;background:none;width:100%}
 .art .eq:hover{border-color:var(--line);background:var(--desk)}
 .art figure{margin:24px 0}
 .art figure div{height:220px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--desk) 0 10px,#e3e7ec 10px 20px)}
@@ -271,7 +277,7 @@ body.resizing{cursor:col-resize;user-select:none}
   .flow{padding:0 0 100px}
   .art{padding:28px 20px;border-radius:0;box-shadow:none}
   .art p{font-size:16px}
-  .flow .stage{width:auto}
+  .flow .stage{width:auto} .art,.art.duo{--px:1px}
   .grip{display:none}
   .art.duo{grid-template-columns:1fr 1fr;gap:0 2px}
   .art.duo .cell{padding:0 12px}
@@ -315,14 +321,21 @@ body.resizing{cursor:col-resize;user-select:none}
 <main id="read" hidden>
   <div class="tools">
     <span class="ttl" id="rttl"></span>
+    <!-- 表示の切り替え：PDF、HTMLの順の2択。最後に見ていた表示を覚えて、次もそれで開く -->
     <div class="seg" id="viewseg" role="group" aria-label="表示">
       <button data-view="pair" aria-pressed="true">PDF</button>
       <button data-view="flow" aria-pressed="false">HTML</button>
     </div>
     <div class="seg sizebtn" role="group" aria-label="大きさ">
-      <button data-size="-1" aria-label="小さくする" title="小さくする">A</button>
-      <button data-size="1" aria-label="大きくする" title="大きくする">A</button>
+      <button data-size="-1" aria-label="縮小" title="縮小（Ctrl＋ホイールでも）">−</button>
+      <button data-size="1" aria-label="拡大" title="拡大（Ctrl＋ホイールでも）">＋</button>
     </div>
+    <!-- 文字だけの大きさはHTMLのときだけ、拡大・縮小の隣に出る。見え方のボタンは左から並べ、その右は空きなので、出たり消えたりしてもほかのボタンは動かない -->
+    <div class="seg textbtn off" id="textseg" role="group" aria-label="文字の大きさ">
+      <button data-text="-1" aria-label="文字を小さく" title="文字を小さく（紙の幅はそのまま）">A</button>
+      <button data-text="1" aria-label="文字を大きく" title="文字を大きく（紙の幅はそのまま）">A</button>
+    </div>
+    <span class="gap"></span>
     <span id="langbox" class="langbox">
       <label class="pick"><span>言語</span>
         <select id="lang">
@@ -344,7 +357,7 @@ body.resizing{cursor:col-resize;user-select:none}
     </div>
     <div class="pline" data-line="mini" title="ドラッグで幅を変える。細くするとしまう"></div>
   </aside>
-  <nav class="panel" id="tocp" aria-label="目次" hidden>
+  <nav class="panel" id="tocp" aria-label="目次">
     <div class="phead"><svg class="pico" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h1M7 4.5h8M3 9h1M7 9h8M3 13.5h1M7 13.5h8"/></svg><span class="plabel">目次</span><button class="pfold" data-fold="toc" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button></div>
     <div class="pbody toc"><div id="toc"></div></div>
     <div class="pline" data-line="toc" title="ドラッグで幅を変える。細くするとしまう"></div>
@@ -454,7 +467,9 @@ function go(name){
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 
-function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 1800); }
+function toast(msg, act, fn){ const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  if (act) { const b = document.createElement("button"); b.textContent = act; b.onclick = () => { t.hidden = true; fn(); }; t.appendChild(b); }
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, act ? 6000 : 1800); }
 
 // 訳す流れ（見た目だけ）
 function translate(){
@@ -501,7 +516,7 @@ const span = (p, lang, rich) => `<span class="s" data-s="${p.id}">` + CH[p.id][l
 // PDFを並べる
 function sheet(lang, secs, first){
   const L = lang === "ja";
-  const body = secs.map(sec => `<h4>${L?sec.h_ja:sec.h_en}</h4><p>${sec.s.map(p=>span(p,lang)).join(L?"":" ")}</p>`
+  const body = secs.map(sec => `<h4 data-sec="${S.indexOf(sec)}">${L?sec.h_ja:sec.h_en}</h4><p>${sec.s.map(p=>span(p,lang)).join(L?"":" ")}</p>`
     + (sec.fig ? `<figure class="fig"><div></div><figcaption>${L?sec.fig[1]:sec.fig[0]}</figcaption></figure>` : "")
     + (sec.eq ? `<p class="eq">${sec.eq}</p>` : "")
     + (sec.s2 ? `<p>${sec.s2.map(p=>span(p,lang)).join(L?"":" ")}</p>` : "")).join("");
@@ -514,13 +529,13 @@ $("#pages-jp").innerHTML = sheet("ja", S.slice(0,2), true) + sheet("ja", S.slice
 
 // 最後に使った表示を覚えておき、次に開いたときはそのままにする
 // w・pw は1本で読むときの幅、split・psplit は対訳の左右の割合（%）、fs は文字、pz は対訳のPDFの拡大率
-// 目次の最初の幅：ライブラリ（264）より狭く、節の見出しが読める広さ。狭い画面では少し控える。w と pw は1本で読むときの幅で、null は「空きに合わせる」
+// 目次の最初の幅：ライブラリ（264）より狭く、節の見出しが読める広さ。狭い画面では少し控える。hz1・hz2・pz1・pz2 は拡大率（HTML／PDF × 1本／対訳）。1 は「空いている幅に合わせる」
 const TOC_W = innerWidth < 1200 ? 200 : 228;
-const DEFAULTS = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:TOC_W, miniw:264, side:true, sidew:230, w:null, split:50, fs:1, pz:1, pw:null, psplit:50, mini:false};
+const DEFAULTS = {view:"pair", lang:"ja", bi:false, pbi:true, toc:true, tocw:TOC_W, miniw:264, side:true, sidew:230, split:50, hz1:1, hz2:1, pz1:1, pz2:1, ht:1, psplit:50, mini:false};
 const prefs = {...DEFAULTS};
-try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-5") || "{}")); } catch (e) {}
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("pt-reader-6") || "{}")); } catch (e) {}
 // 自分で変えたものだけを覚える。変えていないものは、いつも最初の値に従う
-function savePrefs(){ try { const own = {}; for (const k in prefs) if (prefs[k] !== DEFAULTS[k]) own[k] = prefs[k]; localStorage.setItem("pt-reader-5", JSON.stringify(own)); } catch (e) {} }
+function savePrefs(){ try { const own = {}; for (const k in prefs) if (prefs[k] !== DEFAULTS[k]) own[k] = prefs[k]; localStorage.setItem("pt-reader-6", JSON.stringify(own)); } catch (e) {} }
 
 // HTMLの表示。lang は "orig"（原文）か訳の言語。bi は対訳
 let lang = prefs.lang, bi = prefs.bi, view = prefs.view;
@@ -550,6 +565,7 @@ function renderFlow(){
 function renderPair(){
   const O = lang === "orig", B = both();
   $("#pair").classList.toggle("one", !B);
+  $("#toc").innerHTML = S.map((sec,i) => `<a href="#sec${i}">${O?sec.h_en:sec.h_ja}</a>`).join("");
   $('#pair [data-side="en"]').classList.toggle("off", !B && !O); $('#pair [data-side="jp"]').classList.toggle("off", !B && O);
   $("#bi").disabled = O; $("#bi").checked = B;
 }
@@ -623,16 +639,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); }
 document.addEventListener("click", e => { const q = e.target.closest(".eq[data-tex]"); if (q) { navigator.clipboard?.writeText(q.dataset.tex).catch(()=>{}); toast("数式をTeXでコピーしました"); } });
 
 // 表示の切り替え
-const render = () => view === "pair" ? renderPair() : renderFlow();
+const render = () => { view === "pair" ? renderPair() : renderFlow(); applySize(); applyTextBtn(); };
 $("#lang").addEventListener("change", e => { lang = prefs.lang = e.target.value; hidePop(); render(); savePrefs(); });
 $("#bi").addEventListener("change", e => { if (view === "pair") prefs.pbi = e.target.checked; else bi = prefs.bi = e.target.checked; hidePop(); render(); savePrefs(); });
 function setView(v){
   view = prefs.view = v; hidePop();
   $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
-  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow"; $("#tocp").hidden = v !== "flow";
+  $$("#viewseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  $("#pair").hidden = v !== "pair"; $("#flow").hidden = v !== "flow";
   render(); savePrefs();
 }
+function swapView(){ setView(view === "pair" ? "flow" : "pair"); }
 document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) setView(v.dataset.view); });
+document.addEventListener("keydown", e => { if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.metaKey && !e.altKey && !$("#read").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) swapView(); });
 
 // 横のパネル：右端の線をドラッグで幅を変える。細くしすぎるとしまう。見出しの右端の印でも開け閉めできる
 const PANELS = {mini:{el:"#mini", def:264, min:180, max:480, name:"ライブラリ"}, toc:{el:"#tocp", def:TOC_W, min:150, max:440, name:"目次"}, side:{el:"#sidep", def:230, min:170, max:420, name:"ライブラリ"}};
@@ -655,43 +674,50 @@ $$(".pline").forEach(line => {
   line.addEventListener("dblclick", () => { prefs[k] = true; prefs[k + "w"] = P.def; applyPanels(); savePrefs(); });
 });
 
-// 対訳はいつも画面いっぱい。左右の割合は真ん中の境目をドラッグ、全体の大きさは「A」のボタン（または Ctrl＋ホイール、ピンチ）
+// 大きさの決まりは HTML も PDF も同じ。最初は空いている幅いっぱい（1本のときは 1280 まで）で、文字は紙の幅に比例する。
+// 「A」のボタン（Ctrl＋ホイール、ピンチ）と紙の端のドラッグは、どちらも紙ごと拡大・縮小する。対訳の左右の割合は真ん中の境目で変える
+const CAP = 1280;
+const zkey = () => (view === "flow" ? "hz" : "pz") + (both() ? 2 : 1);
+const avail = () => { const el = view === "flow" ? $("#flow") : $("#pair"); return Math.max(320, el.clientWidth - 40); };
+const baseW = () => both() ? avail() : Math.min(avail(), CAP);
 function applySize(){
   const f = $("#flow").style, q = $("#pair").style;
-  const px = (st, k, v) => v ? st.setProperty(k, v + "px") : st.removeProperty(k);
-  px(f, "--w", prefs.w); px(q, "--pw", prefs.pw); f.setProperty("--split", prefs.split + "%"); f.setProperty("--fs", prefs.fs);
-  q.setProperty("--split", prefs.psplit + "%"); q.setProperty("--pz", prefs.pz);
+  f.setProperty("--split", prefs.split + "%"); q.setProperty("--split", prefs.psplit + "%");
+  q.setProperty("--z", both() ? prefs.pz2 : prefs.pz1);
+  // HTMLは横にはみ出させない：空きを超える分は、幅ではなく文字の大きさに回す（折り返して読める）
+  if (view === "flow" && !$("#flow").hidden) { const want = baseW() * prefs[zkey()], w = Math.min(avail(), want); f.setProperty("--w", w + "px"); f.setProperty("--fs", want / w * prefs.ht); }
 }
 const clamp = (v, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v)));
+const zclamp = v => Math.round(Math.min(2, Math.max(0.5, v)) * 100) / 100;
 function drag(grip, e, move){
   e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add("drag"); document.body.classList.add("resizing");
   const mv = ev => { move(ev); applySize(); };
   grip.addEventListener("pointermove", mv);
   grip.addEventListener("pointerup", () => { grip.removeEventListener("pointermove", mv); grip.classList.remove("drag"); document.body.classList.remove("resizing"); savePrefs(); }, {once:true});
 }
-function bindGrips(stage, wKey, wDef, splitKey){
+function bindGrips(stage, splitKey){
   const mid = stage.querySelector(".grip.mid");
   mid.addEventListener("pointerdown", e => { const box = stage.getBoundingClientRect();
     drag(mid, e, ev => { const v = (ev.clientX - box.left) / box.width * 100; prefs[splitKey] = Math.abs(v - 50) < 1.2 ? 50 : Math.round(Math.min(70, Math.max(30, v)) * 10) / 10; }); });
   mid.addEventListener("dblclick", () => { prefs[splitKey] = 50; applySize(); savePrefs(); });
-  [...stage.querySelectorAll(".grip.edge")].forEach(g => {   // 1本のとき：紙のどちらの端でも、中央に置いたまま幅が変わる
-    g.addEventListener("pointerdown", e => { const start = stage.getBoundingClientRect().width, x0 = e.clientX, dir = +g.dataset.dir;
-      drag(g, e, ev => { prefs[wKey] = clamp(start + (ev.clientX - x0) * 2 * dir, 420, 1400); }); });
-    g.addEventListener("dblclick", () => { prefs[wKey] = null; applySize(); savePrefs(); });
+  [...stage.querySelectorAll(".grip.edge")].forEach(g => {   // 1本のとき：紙のどちらの端でも、中央に置いたまま紙ごと大きさが変わる
+    g.addEventListener("pointerdown", e => { const start = baseW() * prefs[zkey()], x0 = e.clientX, dir = +g.dataset.dir, base = baseW(), k = zkey();
+      drag(g, e, ev => { const z = zclamp((start + (ev.clientX - x0) * 2 * dir) / base); prefs[k] = Math.abs(z - 1) < 0.03 ? 1 : z; }); });
+    g.addEventListener("dblclick", () => { prefs[zkey()] = 1; applySize(); savePrefs(); });
   });
 }
-bindGrips($("#stage"), "w", 680, "split");
-bindGrips($("#pstage"), "pw", 640, "psplit");
-
-// 大きさ：HTMLは文字の大きさ、PDFは紙の大きさ。左右の割合は変えない
-function zoom(d){
-  const r = v => Math.round(v * 10) / 10;
-  if (view === "flow") prefs.fs = r(Math.min(1.6, Math.max(0.7, prefs.fs + d * 0.1)));
-  else if (both()) prefs.pz = r(Math.min(2, Math.max(0.5, prefs.pz + d * 0.1)));
-  else prefs.pw = clamp($("#pstage").getBoundingClientRect().width + d * 80, 420, 1400);
-  applySize(); savePrefs();
-}
+bindGrips($("#stage"), "split");
+bindGrips($("#pstage"), "psplit");
+function zoom(d){ const k = zkey(); prefs[k] = zclamp(Math.round((prefs[k] + d * 0.1) * 10) / 10); applySize(); savePrefs(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-size]"); if (b) zoom(+b.dataset.size); });
+// 文字だけの大きさ（HTMLだけ）：紙の幅はそのままで、文字が変わって折り返す。PDFのときは出さない
+document.addEventListener("click", e => { const b = e.target.closest("[data-text]"); if (!b || b.disabled) return;
+  prefs.ht = Math.round(Math.min(1.8, Math.max(0.6, prefs.ht + b.dataset.text * 0.1)) * 10) / 10; applySize(); savePrefs(); });
+function applyTextBtn(){ $("#textseg").classList.toggle("off", view !== "flow"); }
+new ResizeObserver(() => applySize()).observe($(".readmain"));
+// 目次：PDFでは、見えている紙の中のその節へ移る
+document.addEventListener("click", e => { const a = e.target.closest("#toc a"); if (!a || view !== "pair") return; e.preventDefault();
+  const side = !both() && lang === "orig" ? "en" : "jp", h = $(`#pages-${side} [data-sec="${a.getAttribute("href").slice(4)}"]`); if (h) h.scrollIntoView({behavior:"smooth", block:"start"}); });
 let wheelAcc = 0;
 $(".readmain").addEventListener("wheel", e => {
   if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); wheelAcc += e.deltaY;
